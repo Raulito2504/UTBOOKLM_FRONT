@@ -23,6 +23,8 @@ const statusVariants: Record<DocumentStatus, "success" | "warning" | "error"> = 
   error: "error",
 };
 
+const PROCESSING_POLL_INTERVAL_MS = 3000;
+
 export function DocumentsView() {
   const [documents, setDocuments] = useState<Document[]>([]);
   const [loading, setLoading] = useState(true);
@@ -30,20 +32,38 @@ export function DocumentsView() {
   const [dragOver, setDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const hasProcessingDocuments = documents.some(
+    (doc) => doc.status === "processing",
+  );
+
+  const refreshDocuments = useCallback(async () => {
+    const response = await listDocuments();
+    setDocuments(response.items);
+  }, []);
+
   const loadDocuments = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await listDocuments();
-      setDocuments(response.items);
+      await refreshDocuments();
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [refreshDocuments]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => void loadDocuments(), 0);
     return () => window.clearTimeout(timer);
   }, [loadDocuments]);
+
+  useEffect(() => {
+    if (!hasProcessingDocuments) return;
+
+    const poll = window.setInterval(() => {
+      // A failed poll keeps the current list; the next tick retries.
+      refreshDocuments().catch(() => undefined);
+    }, PROCESSING_POLL_INTERVAL_MS);
+    return () => window.clearInterval(poll);
+  }, [hasProcessingDocuments, refreshDocuments]);
 
   async function handleFiles(files: FileList | null) {
     if (!files?.length) return;
