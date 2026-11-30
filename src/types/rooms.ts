@@ -23,3 +23,5 @@ export interface CreateRoomRequest {
   description: string;
   visibility: RoomVisibility;
 }
+
+export type UpdateRoomRequest = Partial<CreateRoomRequest>;

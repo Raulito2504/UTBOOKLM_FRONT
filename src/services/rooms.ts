@@ -5,12 +5,14 @@ import {
   getMockRooms,
   joinMockRoom,
   removeMockRoom,
+  updateMockRoom,
 } from "@/src/lib/mock/rooms";
 import { delay } from "@/src/lib/utils/delay";
 import type {
   CreateRoomRequest,
   RoomListResponse,
   StudyRoom,
+  UpdateRoomRequest,
 } from "@/src/types/rooms";
 
 /** GET /api/v1/rooms */
@@ -33,6 +35,23 @@ export async function createRoom(
   }
   return apiClient<StudyRoom>("/rooms", {
     method: "POST",
+    body: JSON.stringify(request),
+  });
+}
+
+/** PATCH /api/v1/rooms/:room_id */
+export async function updateRoom(
+  id: string,
+  request: UpdateRoomRequest,
+): Promise<StudyRoom> {
+  if (USE_MOCK_DATA) {
+    await delay(300);
+    const room = updateMockRoom(id, request);
+    if (!room) throw new Error("Sala no encontrada");
+    return room;
+  }
+  return apiClient<StudyRoom>(`/rooms/${id}`, {
+    method: "PATCH",
     body: JSON.stringify(request),
   });
 }

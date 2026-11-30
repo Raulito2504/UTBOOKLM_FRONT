@@ -1,35 +1,41 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { PageHeader } from "@/src/components/ui/page-header";
-import { Badge } from "@/src/components/ui/badge";
 import { Button } from "@/src/components/ui/button";
-import { Input } from "@/src/components/ui/input";
+import { ApiError } from "@/src/lib/api/client";
 import {
   createRoom,
   deleteRoom,
   joinRoom,
   listRooms,
+  updateRoom,
 } from "@/src/services/rooms";
-import type { RoomVisibility, StudyRoom } from "@/src/types/rooms";
+import type { CreateRoomRequest, StudyRoom } from "@/src/types/rooms";
+import { DeleteRoomDialog } from "./delete-room-dialog";
+import { RoomCard } from "./room-card";
+import { RoomForm } from "./room-form";
 
-const roleLabels: Record<NonNullable<StudyRoom["role"]>, string> = {
-  owner: "Propietario",
-  editor: "Editor",
-  reader: "Lector",
-};
+type FormState =
+  | { mode: "closed" }
+  | { mode: "create" }
+  | { mode: "edit"; room: StudyRoom };
+
+const FORM_CLOSED: FormState = { mode: "closed" };
+const GENERIC_ROOM_ERROR = "No se pudo completar la acción. Intenta de nuevo.";
 
 export function RoomsView() {
   const [rooms, setRooms] = useState<StudyRoom[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [showForm, setShowForm] = useState(false);
-  const [creating, setCreating] = useState(false);
   const [filter, setFilter] = useState<"all" | "mine" | "public">("all");
 
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [visibility, setVisibility] = useState<RoomVisibility>("public");
+  const [formState, setFormState] = useState<FormState>(FORM_CLOSED);
+  const [savingForm, setSavingForm] = useState(false);
+  const [joiningRoomId, setJoiningRoomId] = useState<string | null>(null);
+  const [roomToDelete, setRoomToDelete] = useState<StudyRoom | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [alertMessage, setAlertMessage] = useState<string | null>(null);
 
   const loadRooms = useCallback(async () => {
     setLoading(true);
@@ -49,35 +55,80 @@ export function RoomsView() {
     return () => window.clearTimeout(timer);
   }, [loadRooms]);
 
-  async function handleCreate(e: FormEvent) {
-    e.preventDefault();
-    if (!name.trim()) return;
+  function toggleForm() {
+    setFormState((current) =>
+      current.mode === "closed" ? { mode: "create" } : FORM_CLOSED,
+    );
+  }
 
-    setCreating(true);
-    try {
-      const room = await createRoom({
-        name: name.trim(),
-        description: description.trim(),
-        visibility,
-      });
+  async function handleSubmitForm(values: CreateRoomRequest) {
+    setSavingForm(true);
+    if (formState.mode === "edit") {
+      await saveRoom(formState.room.id, values);
+    } else {
+      await createNewRoom(values);
+    }
+    setSavingForm(false);
+  }
+
+  async function createNewRoom(values: CreateRoomRequest) {
+    await runRoomAction(async () => {
+      const room = await createRoom(values);
       setRooms((prev) => [room, ...prev]);
-      setShowForm(false);
-      setName("");
-      setDescription("");
-      setVisibility("public");
-    } finally {
-      setCreating(false);
+      setFormState(FORM_CLOSED);
+    });
+  }
+
+  async function saveRoom(id: string, values: CreateRoomRequest) {
+    await runRoomAction(async () => {
+      replaceRoom(await updateRoom(id, values));
+      setFormState(FORM_CLOSED);
+    }, id);
+  }
+
+  async function handleJoin(room: StudyRoom) {
+    setJoiningRoomId(room.id);
+    await runRoomAction(async () => replaceRoom(await joinRoom(room.id)), room.id);
+    setJoiningRoomId(null);
+  }
+
+  async function handleConfirmDelete() {
+    if (!roomToDelete) return;
+
+    const { id } = roomToDelete;
+    setDeleting(true);
+    await runRoomAction(async () => {
+      await deleteRoom(id);
+      removeRoom(id);
+    }, id);
+    setDeleting(false);
+    setRoomToDelete(null);
+  }
+
+  /**
+   * Runs one user action, clearing the previous alert first. `roomId` is the
+   * room the action targets: when the backend says it no longer exists, it is
+   * dropped from the list.
+   */
+  async function runRoomAction(action: () => Promise<void>, roomId?: string) {
+    setAlertMessage(null);
+    try {
+      await action();
+    } catch (actionError) {
+      setAlertMessage(describeRoomError(actionError));
+      if (roomId && isRoomNotFound(actionError)) removeRoom(roomId);
     }
   }
 
-  async function handleJoin(id: string) {
-    const room = await joinRoom(id);
-    setRooms((prev) => prev.map((r) => (r.id === id ? room : r)));
+  function replaceRoom(updated: StudyRoom) {
+    setRooms((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
   }
 
-  async function handleDelete(id: string) {
-    await deleteRoom(id);
+  function removeRoom(id: string) {
     setRooms((prev) => prev.filter((r) => r.id !== id));
+    setFormState((current) =>
+      current.mode === "edit" && current.room.id === id ? FORM_CLOSED : current,
+    );
   }
 
   const filtered = rooms.filter((room) => {
@@ -86,65 +137,27 @@ export function RoomsView() {
     return true;
   });
 
+  const editedRoom = formState.mode === "edit" ? formState.room : undefined;
+
   return (
     <div>
       <PageHeader
         title="Salas de estudio"
         description="Pizarras colaborativas en tiempo real con control de roles: propietario, editor y lector."
         action={
-          <Button onClick={() => setShowForm((v) => !v)}>
-            {showForm ? "Cancelar" : "Crear sala"}
+          <Button onClick={toggleForm}>
+            {formState.mode === "closed" ? "Crear sala" : "Cancelar"}
           </Button>
         }
       />
 
-      {showForm && (
-        <form
-          onSubmit={handleCreate}
-          className="mb-8 rounded-xl border border-border bg-card p-6 shadow-sm"
-        >
-          <h2 className="text-sm font-semibold text-foreground">Nueva sala</h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <Input
-              label="Nombre"
-              name="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Repaso — Parcial 2"
-              required
-            />
-            <div>
-              <label className="text-sm font-medium text-foreground">
-                Visibilidad
-              </label>
-              <select
-                value={visibility}
-                onChange={(e) =>
-                  setVisibility(e.target.value as RoomVisibility)
-                }
-                className="mt-1.5 h-11 w-full rounded-lg border border-border bg-card px-3 text-sm"
-              >
-                <option value="public">Pública (org)</option>
-                <option value="private">Privada (invitación)</option>
-              </select>
-            </div>
-            <div className="sm:col-span-2">
-              <label className="text-sm font-medium text-foreground">
-                Descripción
-              </label>
-              <textarea
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                rows={2}
-                placeholder="Objetivo de la sesión colaborativa..."
-                className="mt-1.5 w-full rounded-lg border border-border bg-card px-3.5 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-              />
-            </div>
-          </div>
-          <Button type="submit" className="mt-4" disabled={creating}>
-            {creating ? "Creando..." : "Crear sala"}
-          </Button>
-        </form>
+      {formState.mode !== "closed" && (
+        <RoomForm
+          key={editedRoom?.id ?? "create"}
+          room={editedRoom}
+          pending={savingForm}
+          onSubmit={handleSubmitForm}
+        />
       )}
 
       <div className="mb-6 flex gap-2">
@@ -163,6 +176,13 @@ export function RoomsView() {
           </button>
         ))}
       </div>
+
+      {alertMessage && (
+        <DismissibleAlert
+          message={alertMessage}
+          onDismiss={() => setAlertMessage(null)}
+        />
+      )}
 
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -183,75 +203,68 @@ export function RoomsView() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {filtered.map((room) => (
-            <article
+            <RoomCard
               key={room.id}
-              className="flex flex-col rounded-xl border border-border bg-card p-5 shadow-sm"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h3 className="font-semibold text-foreground">{room.name}</h3>
-                  <p className="mt-1 line-clamp-2 text-sm text-muted">
-                    {room.description}
-                  </p>
-                </div>
-                <Badge
-                  variant={room.visibility === "public" ? "primary" : "default"}
-                >
-                  {room.visibility === "public" ? "Pública" : "Privada"}
-                </Badge>
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted">
-                <span>
-                  {room.member_count}/{room.max_members} miembros
-                </span>
-                {room.role && (
-                  <Badge variant="success">{roleLabels[room.role]}</Badge>
-                )}
-                <span>· {formatDate(room.created_at)}</span>
-              </div>
-
-              <div className="mt-auto flex gap-2 pt-4">
-                {room.is_member ? (
-                  <>
-                    <Button variant="primary" className="flex-1">
-                      Entrar a la pizarra
-                    </Button>
-                    {room.role === "owner" && (
-                      <Button
-                        variant="ghost"
-                        className="text-error"
-                        onClick={() => handleDelete(room.id)}
-                      >
-                        Eliminar
-                      </Button>
-                    )}
-                  </>
-                ) : (
-                  <Button
-                    variant="secondary"
-                    fullWidth
-                    onClick={() => handleJoin(room.id)}
-                  >
-                    Unirse a la sala
-                  </Button>
-                )}
-              </div>
-
-              <p className="mt-3 text-[10px] text-muted">
-                Colaboración en tiempo real vía WebSocket (/ws/rooms/:id)
-              </p>
-            </article>
+              room={room}
+              joining={joiningRoomId === room.id}
+              onJoin={handleJoin}
+              onEdit={(target) => setFormState({ mode: "edit", room: target })}
+              onDelete={setRoomToDelete}
+            />
           ))}
         </div>
       )}
+
+      <DeleteRoomDialog
+        room={roomToDelete}
+        deleting={deleting}
+        onConfirm={handleConfirmDelete}
+        onDismiss={() => setRoomToDelete(null)}
+      />
     </div>
   );
 }
 
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("es-MX", {
-    day: "numeric",
-    month: "short",
-  });
+function DismissibleAlert({
+  message,
+  onDismiss,
+}: {
+  message: string;
+  onDismiss: () => void;
+}) {
+  return (
+    <div
+      role="alert"
+      className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700"
+    >
+      <p>{message}</p>
+      <button
+        type="button"
+        aria-label="Cerrar aviso"
+        onClick={onDismiss}
+        className="rounded-lg px-2 text-lg leading-none hover:bg-red-100"
+      >
+        <span aria-hidden="true">×</span>
+      </button>
+    </div>
+  );
+}
+
+function isRoomNotFound(error: unknown): boolean {
+  return (
+    error instanceof ApiError &&
+    (error.status === 404 || error.errorCode === "room_not_found")
+  );
+}
+
+function describeRoomError(error: unknown): string {
+  if (isRoomNotFound(error)) return "La sala ya no existe.";
+  if (!(error instanceof ApiError)) return GENERIC_ROOM_ERROR;
+
+  if (error.errorCode === "room_full") return "La sala está llena.";
+  if (error.errorCode === "room_forbidden") {
+    return "Solo el propietario puede hacer esto.";
+  }
+  if (error.status === 422) return "Revisa el nombre (1 a 255 caracteres).";
+  return GENERIC_ROOM_ERROR;
 }
