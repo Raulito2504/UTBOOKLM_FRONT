@@ -1,0 +1,93 @@
+import { Badge } from "@/src/components/ui/badge";
+import { Button } from "@/src/components/ui/button";
+import type { StudyRoom } from "@/src/types/rooms";
+
+interface RoomCardProps {
+  room: StudyRoom;
+  joining: boolean;
+  onJoin: (room: StudyRoom) => void;
+  onEdit: (room: StudyRoom) => void;
+  onDelete: (room: StudyRoom) => void;
+}
+
+const roleLabels: Record<NonNullable<StudyRoom["role"]>, string> = {
+  owner: "Propietario",
+  editor: "Editor",
+  reader: "Lector",
+};
+
+export function RoomCard({
+  room,
+  joining,
+  onJoin,
+  onEdit,
+  onDelete,
+}: RoomCardProps) {
+  return (
+    <article className="flex flex-col rounded-xl border border-border bg-card p-5 shadow-sm">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <h3 className="font-semibold text-foreground">{room.name}</h3>
+          <p className="mt-1 line-clamp-2 text-sm text-muted">
+            {room.description}
+          </p>
+        </div>
+        <Badge variant={room.visibility === "public" ? "primary" : "default"}>
+          {room.visibility === "public" ? "Pública" : "Privada"}
+        </Badge>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted">
+        <span>
+          {room.member_count}/{room.max_members} miembros
+        </span>
+        {room.role && <Badge variant="success">{roleLabels[room.role]}</Badge>}
+        <span>· {formatDate(room.created_at)}</span>
+      </div>
+
+      <div className="mt-auto flex gap-2 pt-4">
+        {room.is_member ? (
+          <>
+            <Button variant="primary" className="flex-1">
+              Entrar a la pizarra
+            </Button>
+            {room.role === "owner" && (
+              <>
+                <Button variant="secondary" onClick={() => onEdit(room)}>
+                  Editar
+                </Button>
+                <Button
+                  variant="ghost"
+                  className="text-error"
+                  onClick={() => onDelete(room)}
+                >
+                  Eliminar
+                </Button>
+              </>
+            )}
+          </>
+        ) : (
+          <Button
+            variant="secondary"
+            fullWidth
+            onClick={() => onJoin(room)}
+            disabled={joining}
+          >
+            {joining ? "Uniéndose..." : "Unirse a la sala"}
+          </Button>
+        )}
+      </div>
+
+      <p className="mt-3 text-[10px] text-muted">
+        Colaboración en tiempo real vía WebSocket (/ws/rooms/:id)
+      </p>
+    </article>
+  );
+}
+
+function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("es-MX", {
+    day: "numeric",
+    month: "short",
+  });
+}

@@ -1,4 +1,8 @@
-import type { CreateRoomRequest, StudyRoom } from "@/src/types/rooms";
+import type {
+  CreateRoomRequest,
+  StudyRoom,
+  UpdateRoomRequest,
+} from "@/src/types/rooms";
 
 export const mockRooms: StudyRoom[] = [
   {
@@ -82,6 +86,18 @@ export function joinMockRoom(id: string): StudyRoom | null {
     role: "reader",
     member_count: room.member_count + 1,
   };
+  roomsStore[index] = updated;
+  return updated;
+}
+
+export function updateMockRoom(
+  id: string,
+  request: UpdateRoomRequest,
+): StudyRoom | null {
+  const index = roomsStore.findIndex((r) => r.id === id);
+  if (index === -1) return null;
+
+  const updated: StudyRoom = { ...roomsStore[index], ...request };
   roomsStore[index] = updated;
   return updated;
 }
