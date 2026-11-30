@@ -17,12 +17,24 @@ export interface AuthResponse {
 }
 
 export interface LoginRequest { email: string; password: string }
-export interface RegisterRequest {
+interface RegisterCredentials {
   email: string;
   password: string;
   name: string;
-  organization_name: string;
 }
+
+interface NewOrganizationSignup {
+  organization_name: string;
+  invitation_token?: never;
+}
+
+interface InvitedSignup {
+  invitation_token: string;
+  organization_name?: never;
+}
+
+/** The backend accepts exactly one of `organization_name` or `invitation_token`. */
+export type RegisterRequest = RegisterCredentials & (NewOrganizationSignup | InvitedSignup);
 export interface ForgotPasswordRequest { email: string }
 export interface ResetPasswordRequest { reset_token: string; new_password: string }
 export interface ForgotPasswordResponse { message: string; reset_token: string | null }

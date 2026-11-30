@@ -1,13 +1,20 @@
 import { AuthShell } from "@/src/components/auth/auth-shell";
 import { RegisterForm } from "@/src/components/auth/register-form";
 
-export default function RegisterPage() {
+interface RegisterPageProps {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}
+
+export default async function RegisterPage({ searchParams }: RegisterPageProps) {
+  const { token } = await searchParams;
+  const invitationToken = typeof token === "string" ? token : undefined;
+
   return (
     <AuthShell
       title="Crea tu cuenta"
       subtitle="Regístrate para subir material académico y aprovechar el motor RAG de UTBookLM."
     >
-      <RegisterForm />
+      <RegisterForm key={invitationToken} invitationToken={invitationToken} />
     </AuthShell>
   );
 }
