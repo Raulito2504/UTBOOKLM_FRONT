@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { PageHeader } from "@/src/components/ui/page-header";
 import { Button } from "@/src/components/ui/button";
+import { DismissibleAlert } from "@/src/components/ui/dismissible-alert";
 import { ApiError } from "@/src/lib/api/client";
 import {
   createRoom,
@@ -14,6 +15,7 @@ import {
 import type { CreateRoomRequest, StudyRoom } from "@/src/types/rooms";
 import { DeleteRoomDialog } from "./delete-room-dialog";
 import { RoomCard } from "./room-card";
+import { InviteMemberPanel } from "./invite-member-panel";
 import { RoomForm } from "./room-form";
 
 type FormState =
@@ -36,6 +38,7 @@ export function RoomsView() {
   const [roomToDelete, setRoomToDelete] = useState<StudyRoom | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [alertMessage, setAlertMessage] = useState<string | null>(null);
+  const [inviteOpen, setInviteOpen] = useState(false);
 
   const loadRooms = useCallback(async () => {
     setLoading(true);
@@ -145,11 +148,18 @@ export function RoomsView() {
         title="Salas de estudio"
         description="Pizarras colaborativas en tiempo real con control de roles: propietario, editor y lector."
         action={
-          <Button onClick={toggleForm}>
-            {formState.mode === "closed" ? "Crear sala" : "Cancelar"}
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="secondary" onClick={() => setInviteOpen((open) => !open)}>
+              Invitar
+            </Button>
+            <Button onClick={toggleForm}>
+              {formState.mode === "closed" ? "Crear sala" : "Cancelar"}
+            </Button>
+          </div>
         }
       />
+
+      {inviteOpen && <InviteMemberPanel />}
 
       {formState.mode !== "closed" && (
         <RoomForm
@@ -221,31 +231,6 @@ export function RoomsView() {
         onConfirm={handleConfirmDelete}
         onDismiss={() => setRoomToDelete(null)}
       />
-    </div>
-  );
-}
-
-function DismissibleAlert({
-  message,
-  onDismiss,
-}: {
-  message: string;
-  onDismiss: () => void;
-}) {
-  return (
-    <div
-      role="alert"
-      className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700"
-    >
-      <p>{message}</p>
-      <button
-        type="button"
-        aria-label="Cerrar aviso"
-        onClick={onDismiss}
-        className="rounded-lg px-2 text-lg leading-none hover:bg-red-100"
-      >
-        <span aria-hidden="true">×</span>
-      </button>
     </div>
   );
 }
