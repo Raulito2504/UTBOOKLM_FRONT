@@ -2,19 +2,18 @@ import { Badge } from "@/src/components/ui/badge";
 import { Button } from "@/src/components/ui/button";
 import type { StudyRoom } from "@/src/types/rooms";
 
+import { roleLabels } from "./room-options";
+
 interface RoomCardProps {
   room: StudyRoom;
   joining: boolean;
   onJoin: (room: StudyRoom) => void;
   onEdit: (room: StudyRoom) => void;
   onDelete: (room: StudyRoom) => void;
+  /** Opens the share dialog (owner) or the read-only member list (others). */
+  onOpenSharing: (room: StudyRoom) => void;
+  onLeave: (room: StudyRoom) => void;
 }
-
-const roleLabels: Record<NonNullable<StudyRoom["role"]>, string> = {
-  owner: "Propietario",
-  editor: "Editor",
-  reader: "Lector",
-};
 
 export function RoomCard({
   room,
@@ -22,6 +21,8 @@ export function RoomCard({
   onJoin,
   onEdit,
   onDelete,
+  onOpenSharing,
+  onLeave,
 }: RoomCardProps) {
   return (
     <article className="flex flex-col rounded-xl border border-border bg-card p-5 shadow-sm">
@@ -45,25 +46,25 @@ export function RoomCard({
         <span>· {formatDate(room.created_at)}</span>
       </div>
 
-      <div className="mt-auto flex gap-2 pt-4">
+      <div className="mt-auto flex flex-wrap gap-2 pt-4">
         {room.is_member ? (
           <>
             <Button variant="primary" className="flex-1">
               Entrar a la pizarra
             </Button>
-            {room.role === "owner" && (
-              <>
-                <Button variant="secondary" onClick={() => onEdit(room)}>
-                  Editar
-                </Button>
-                <Button
-                  variant="ghost"
-                  className="text-error"
-                  onClick={() => onDelete(room)}
-                >
-                  Eliminar
-                </Button>
-              </>
+            {room.role === "owner" ? (
+              <OwnerActions
+                room={room}
+                onOpenSharing={onOpenSharing}
+                onEdit={onEdit}
+                onDelete={onDelete}
+              />
+            ) : (
+              <MemberActions
+                room={room}
+                onOpenSharing={onOpenSharing}
+                onLeave={onLeave}
+              />
             )}
           </>
         ) : (
@@ -82,6 +83,52 @@ export function RoomCard({
         Colaboración en tiempo real vía WebSocket (/ws/rooms/:id)
       </p>
     </article>
+  );
+}
+
+function OwnerActions({
+  room,
+  onOpenSharing,
+  onEdit,
+  onDelete,
+}: Pick<RoomCardProps, "room" | "onOpenSharing" | "onEdit" | "onDelete">) {
+  return (
+    <>
+      <Button variant="secondary" onClick={() => onOpenSharing(room)}>
+        Compartir
+      </Button>
+      <Button variant="secondary" onClick={() => onEdit(room)}>
+        Editar
+      </Button>
+      <Button
+        variant="ghost"
+        className="text-error"
+        onClick={() => onDelete(room)}
+      >
+        Eliminar
+      </Button>
+    </>
+  );
+}
+
+function MemberActions({
+  room,
+  onOpenSharing,
+  onLeave,
+}: Pick<RoomCardProps, "room" | "onOpenSharing" | "onLeave">) {
+  return (
+    <>
+      <Button variant="secondary" onClick={() => onOpenSharing(room)}>
+        Miembros
+      </Button>
+      <Button
+        variant="ghost"
+        className="text-error"
+        onClick={() => onLeave(room)}
+      >
+        Salir de la sala
+      </Button>
+    </>
   );
 }
 

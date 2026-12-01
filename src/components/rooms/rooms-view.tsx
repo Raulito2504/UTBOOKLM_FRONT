@@ -4,19 +4,21 @@ import { useCallback, useEffect, useState } from "react";
 import { PageHeader } from "@/src/components/ui/page-header";
 import { Button } from "@/src/components/ui/button";
 import { DismissibleAlert } from "@/src/components/ui/dismissible-alert";
-import { ApiError } from "@/src/lib/api/client";
 import {
   createRoom,
   deleteRoom,
   joinRoom,
+  leaveRoom,
   listRooms,
   updateRoom,
 } from "@/src/services/rooms";
 import type { CreateRoomRequest, StudyRoom } from "@/src/types/rooms";
-import { DeleteRoomDialog } from "./delete-room-dialog";
+import { ConfirmRoomDialog, type RoomConfirmation } from "./confirm-room-dialog";
 import { RoomCard } from "./room-card";
 import { InviteMemberPanel } from "./invite-member-panel";
 import { RoomForm } from "./room-form";
+import { tryRoomAction } from "./room-errors";
+import { RoomSharingDialog } from "./room-sharing-dialog";
 
 type FormState =
   | { mode: "closed" }
@@ -24,7 +26,6 @@ type FormState =
   | { mode: "edit"; room: StudyRoom };
 
 const FORM_CLOSED: FormState = { mode: "closed" };
-const GENERIC_ROOM_ERROR = "No se pudo completar la acción. Intenta de nuevo.";
 
 export function RoomsView() {
   const [rooms, setRooms] = useState<StudyRoom[]>([]);
@@ -35,8 +36,9 @@ export function RoomsView() {
   const [formState, setFormState] = useState<FormState>(FORM_CLOSED);
   const [savingForm, setSavingForm] = useState(false);
   const [joiningRoomId, setJoiningRoomId] = useState<string | null>(null);
-  const [roomToDelete, setRoomToDelete] = useState<StudyRoom | null>(null);
-  const [deleting, setDeleting] = useState(false);
+  const [confirmation, setConfirmation] = useState<RoomConfirmation | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [sharedRoomId, setSharedRoomId] = useState<string | null>(null);
   const [alertMessage, setAlertMessage] = useState<string | null>(null);
   const [inviteOpen, setInviteOpen] = useState(false);
 
@@ -95,17 +97,43 @@ export function RoomsView() {
     setJoiningRoomId(null);
   }
 
-  async function handleConfirmDelete() {
-    if (!roomToDelete) return;
+  async function handleConfirm() {
+    if (!confirmation) return;
 
-    const { id } = roomToDelete;
-    setDeleting(true);
-    await runRoomAction(async () => {
-      await deleteRoom(id);
-      removeRoom(id);
-    }, id);
-    setDeleting(false);
-    setRoomToDelete(null);
+    const { room } = confirmation;
+    setConfirming(true);
+    await runRoomAction(() => performConfirmed(confirmation), room.id);
+    setConfirming(false);
+    setConfirmation(null);
+  }
+
+  async function performConfirmed({ kind, room }: RoomConfirmation) {
+    if (kind === "delete") {
+      await deleteRoom(room.id);
+      removeRoom(room.id);
+      return;
+    }
+    await leaveRoom(room.id);
+    forgetMembership(room);
+  }
+
+  /** A public room stays listed as not joined; a private one is no longer visible. */
+  function forgetMembership(room: StudyRoom) {
+    if (room.visibility === "private") {
+      removeRoom(room.id);
+      return;
+    }
+    replaceRoom({
+      ...room,
+      is_member: false,
+      role: null,
+      member_count: room.member_count - 1,
+    });
+  }
+
+  function handleRoomGoneWhileSharing(roomId: string, message: string) {
+    setAlertMessage(message);
+    removeRoom(roomId);
   }
 
   /**
@@ -115,12 +143,11 @@ export function RoomsView() {
    */
   async function runRoomAction(action: () => Promise<void>, roomId?: string) {
     setAlertMessage(null);
-    try {
-      await action();
-    } catch (actionError) {
-      setAlertMessage(describeRoomError(actionError));
-      if (roomId && isRoomNotFound(actionError)) removeRoom(roomId);
-    }
+    const failure = await tryRoomAction(action);
+    if (!failure) return;
+
+    setAlertMessage(failure.message);
+    if (roomId && failure.roomGone) removeRoom(roomId);
   }
 
   function replaceRoom(updated: StudyRoom) {
@@ -132,6 +159,7 @@ export function RoomsView() {
     setFormState((current) =>
       current.mode === "edit" && current.room.id === id ? FORM_CLOSED : current,
     );
+    setSharedRoomId((current) => (current === id ? null : current));
   }
 
   const filtered = rooms.filter((room) => {
@@ -141,6 +169,7 @@ export function RoomsView() {
   });
 
   const editedRoom = formState.mode === "edit" ? formState.room : undefined;
+  const sharedRoom = rooms.find((room) => room.id === sharedRoomId) ?? null;
 
   return (
     <div>
@@ -219,37 +248,29 @@ export function RoomsView() {
               joining={joiningRoomId === room.id}
               onJoin={handleJoin}
               onEdit={(target) => setFormState({ mode: "edit", room: target })}
-              onDelete={setRoomToDelete}
+              onDelete={(target) =>
+                setConfirmation({ kind: "delete", room: target })
+              }
+              onOpenSharing={(target) => setSharedRoomId(target.id)}
+              onLeave={(target) => setConfirmation({ kind: "leave", room: target })}
             />
           ))}
         </div>
       )}
 
-      <DeleteRoomDialog
-        room={roomToDelete}
-        deleting={deleting}
-        onConfirm={handleConfirmDelete}
-        onDismiss={() => setRoomToDelete(null)}
+      <ConfirmRoomDialog
+        confirmation={confirmation}
+        busy={confirming}
+        onConfirm={handleConfirm}
+        onDismiss={() => setConfirmation(null)}
+      />
+
+      <RoomSharingDialog
+        room={sharedRoom}
+        onRoomChange={replaceRoom}
+        onRoomGone={handleRoomGoneWhileSharing}
+        onDismiss={() => setSharedRoomId(null)}
       />
     </div>
   );
-}
-
-function isRoomNotFound(error: unknown): boolean {
-  return (
-    error instanceof ApiError &&
-    (error.status === 404 || error.errorCode === "room_not_found")
-  );
-}
-
-function describeRoomError(error: unknown): string {
-  if (isRoomNotFound(error)) return "La sala ya no existe.";
-  if (!(error instanceof ApiError)) return GENERIC_ROOM_ERROR;
-
-  if (error.errorCode === "room_full") return "La sala está llena.";
-  if (error.errorCode === "room_forbidden") {
-    return "Solo el propietario puede hacer esto.";
-  }
-  if (error.status === 422) return "Revisa el nombre (1 a 255 caracteres).";
-  return GENERIC_ROOM_ERROR;
 }

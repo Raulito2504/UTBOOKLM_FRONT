@@ -4,10 +4,12 @@ import { type SubmitEvent, useState } from "react";
 import { Button } from "@/src/components/ui/button";
 import { Input } from "@/src/components/ui/input";
 import type {
+  AssignableRoomRole,
   CreateRoomRequest,
   RoomVisibility,
   StudyRoom,
 } from "@/src/types/rooms";
+import { RoomAccessFields } from "./room-access-fields";
 
 interface RoomFormProps {
   /** Room being edited; when absent the form creates a new room. */
@@ -37,6 +39,9 @@ export function RoomForm({ room, pending, onSubmit }: RoomFormProps) {
   const [visibility, setVisibility] = useState<RoomVisibility>(
     room?.visibility ?? "public",
   );
+  const [joinRole, setJoinRole] = useState<AssignableRoomRole>(
+    room?.join_role ?? "reader",
+  );
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -46,6 +51,7 @@ export function RoomForm({ room, pending, onSubmit }: RoomFormProps) {
       name: name.trim(),
       description: description.trim(),
       visibility,
+      join_role: joinRole,
     });
   }
 
@@ -56,27 +62,23 @@ export function RoomForm({ room, pending, onSubmit }: RoomFormProps) {
     >
       <h2 className="text-sm font-semibold text-foreground">{copy.title}</h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <Input
-          label="Nombre"
-          name="name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Repaso — Parcial 2"
-          required
-        />
-        <div>
-          <label className="text-sm font-medium text-foreground">
-            Visibilidad
-          </label>
-          <select
-            value={visibility}
-            onChange={(e) => setVisibility(e.target.value as RoomVisibility)}
-            className="mt-1.5 h-11 w-full rounded-lg border border-border bg-card px-3 text-sm"
-          >
-            <option value="public">Pública (org)</option>
-            <option value="private">Privada (invitación)</option>
-          </select>
+        <div className="sm:col-span-2">
+          <Input
+            label="Nombre"
+            name="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Repaso — Parcial 2"
+            required
+          />
         </div>
+        <RoomAccessFields
+          visibility={visibility}
+          joinRole={joinRole}
+          disabled={pending}
+          onVisibilityChange={setVisibility}
+          onJoinRoleChange={setJoinRole}
+        />
         <div className="sm:col-span-2">
           <label className="text-sm font-medium text-foreground">
             Descripción
