@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { PageHeader } from "@/src/components/ui/page-header";
 import { Button } from "@/src/components/ui/button";
+import { MarkdownAnswer } from "@/src/components/rag/markdown-answer";
 import { listDocuments } from "@/src/services/documents";
 import {
   getRagHistory,
@@ -165,9 +166,9 @@ export function RagView() {
           {summary && (
             <section className="rounded-xl border border-primary/20 bg-primary-light/30 p-5">
               <h2 className="text-sm font-semibold text-primary">Resumen</h2>
-              <p className="mt-2 text-sm leading-relaxed text-foreground">
-                {summary}
-              </p>
+              <div className="mt-2">
+                <MarkdownAnswer content={summary} />
+              </div>
             </section>
           )}
 
@@ -182,9 +183,7 @@ export function RagView() {
                   </div>
                   <div className="flex justify-start">
                     <div className="max-w-[90%] rounded-xl border border-border bg-slate-50 px-4 py-3">
-                      <p className="text-sm leading-relaxed text-foreground">
-                        {activeQuery.answer}
-                      </p>
+                      <MarkdownAnswer content={activeQuery.answer} />
                       {activeQuery.sources.length > 0 && (
                         <div className="mt-4 border-t border-border pt-3">
                           <p className="text-xs font-semibold uppercase text-muted">
