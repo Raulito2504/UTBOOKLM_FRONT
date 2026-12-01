@@ -10,7 +10,7 @@ import { SourceCheck } from "./source-check";
  */
 export function AnswerSheet() {
   return (
-    <Glass className="story-part story-sheet absolute inset-x-0 bottom-0 top-60 px-5 pb-6 pt-3" style={sheetRiseSlice()}>
+    <Glass className="scene-part scene-sheet absolute inset-x-0 bottom-0 top-60 px-5 pb-6 pt-3" style={sheetRiseSlice()}>
       <SheetHandle />
       <SheetHeader />
       <p className="mt-4 text-sm text-muted">{demoQuestion}</p>
@@ -39,7 +39,7 @@ function SourceCounter() {
   return (
     <p className="font-data text-xs text-muted">
       <span aria-hidden="true">
-        Revisando fuente <span className="story-counter" style={sourceCounterTiming(sourcesChecked)} /> de {sourcesTotal}
+        Revisando fuente <span className="scene-counter" style={sourceCounterTiming(sourcesChecked)} /> de {sourcesTotal}
       </span>
       <span className="sr-only">
         Revisando fuente {sourcesChecked} de {sourcesTotal}
@@ -66,7 +66,7 @@ function checksBefore(index: number): number {
 function Passage({ passage, index, checkIndex }: { passage: AnswerPassage; index: number; checkIndex: number }) {
   const splitAt = passage.text.lastIndexOf(" ") + 1;
   return (
-    <span className="story-part story-write" style={passageSlice(index)}>
+    <span className="scene-part scene-write" style={passageSlice(index)}>
       {passage.text.slice(0, splitAt)}
       <span className="whitespace-nowrap">
         {passage.text.slice(splitAt)}

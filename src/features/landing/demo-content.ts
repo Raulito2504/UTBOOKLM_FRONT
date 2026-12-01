@@ -79,3 +79,53 @@ export const openedCitation = {
   page: retrievedFragments[0].page,
   excerpt: retrievedFragments[0].excerpt,
 };
+
+export interface StreakDay {
+  label: string;
+  isStudied: boolean;
+  isToday: boolean;
+}
+
+/** The streak screen: this week studied Monday to Friday, today is Friday. */
+export const demoStreak = {
+  current: 12,
+  best: 21,
+  activeDays: 64,
+  week: [
+    { label: "L", isStudied: true, isToday: false },
+    { label: "M", isStudied: true, isToday: false },
+    { label: "M", isStudied: true, isToday: false },
+    { label: "J", isStudied: true, isToday: false },
+    { label: "V", isStudied: true, isToday: true },
+    { label: "S", isStudied: false, isToday: false },
+    { label: "D", isStudied: false, isToday: false },
+  ] satisfies StreakDay[],
+};
+
+const CALENDAR_WEEKS = 18;
+const DAYS_PER_WEEK = 7;
+
+/** Activity levels 0 to 4 for the mini calendar, deterministic so the server and client render alike. */
+export const activityLevels: number[] = Array.from({ length: CALENDAR_WEEKS * DAYS_PER_WEEK }, (_, day) =>
+  Math.max(0, ((day * 7 + (day % 5) * 3) % 9) - 4),
+);
+
+export interface RoomMemberDemo {
+  initials: string;
+  name: string;
+  role: "owner" | "editor" | "reader";
+  isDrawing: boolean;
+}
+
+/** A study room with its whiteboard in use. */
+export const demoRoom = {
+  name: "Repaso, Parcial 2",
+  visibility: "Privada",
+  members: [
+    { initials: "DM", name: "Diana Méndez", role: "owner", isDrawing: false },
+    { initials: "AR", name: "Arturo Ríos", role: "editor", isDrawing: true },
+    { initials: "LS", name: "Luisa Salas", role: "reader", isDrawing: false },
+  ] satisfies RoomMemberDemo[],
+  /** Phases drawn on the board, left to right. */
+  boardPhases: ["Requisitos", "Diseño", "Código", "Pruebas"],
+};

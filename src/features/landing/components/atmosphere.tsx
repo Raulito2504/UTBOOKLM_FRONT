@@ -5,7 +5,7 @@
  */
 export function Atmosphere() {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-clip">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-clip mask-y-from-80%">
       <div className="sticky top-0 h-svh">
         <Glows />
         <LightCurves />

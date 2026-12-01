@@ -1,10 +1,10 @@
+import { ScrollScene } from "@/src/shared/ui/scroll-scene";
 import { AnswerSheet } from "./answer-sheet";
 import { Atmosphere } from "./atmosphere";
 import { HeroSection } from "./hero-section";
 import { PhoneMockup } from "./phone-mockup";
 import { RecentDocuments } from "./recent-documents";
 import { StorySteps } from "./story-steps";
-import { StoryTimeline } from "./story-timeline";
 
 /**
  * Hero and scroll story share one phone. Mobile stacks hero, phone, steps. Desktop pins the phone in the
@@ -14,11 +14,11 @@ export function ProductStory() {
   return (
     <div className="relative isolate">
       <Atmosphere />
-      <StoryTimeline className="mx-auto grid max-w-6xl gap-16 px-6 pb-24 pt-36 lg:grid-cols-2 lg:gap-y-0 lg:pb-0 lg:pt-0">
+      <ScrollScene kind="pinned" className="mx-auto grid max-w-6xl gap-16 px-6 pb-24 pt-36 lg:grid-cols-2 lg:gap-y-0 lg:pb-0 lg:pt-0">
         <HeroSection className="lg:col-start-1 lg:row-start-1 lg:min-h-svh" />
         <PinnedPhone />
         <StorySteps className="lg:col-start-1 lg:row-start-2" />
-      </StoryTimeline>
+      </ScrollScene>
     </div>
   );
 }

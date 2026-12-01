@@ -27,12 +27,16 @@
 }
 
 /*
- * Scroll story. `.story-timeline` publishes --story-progress (0 to 1) to everything inside it; each
- * `.story-part` maps its own --from/--to slice of that progress to --t (0 to 1), and the effect classes
- * below turn --t into movement. The registered initial value is 1, the final state: that is what shows on
- * small screens, with reduced motion, and wherever neither the timeline nor the script runs.
+ * Scroll scenes. A `.scroll-scene-*` container publishes --scene-progress (0 to 1) to everything inside it;
+ * each `.scene-part` maps its own --from/--to slice of that progress to --t (0 to 1), and the effect classes
+ * below turn --t into movement. The registered initial value is 1, the final state: that is what shows with
+ * reduced motion and wherever neither the timeline nor the fallback script runs.
+ *
+ * - `.scroll-scene-pinned`: progress runs while the scene covers the viewport (a pinned story); desktop only.
+ * - `.scroll-scene-cover`: progress runs while the scene crosses the viewport; every screen size.
+ * --scene-start / --scene-end are read by the fallback script too, so the range lives only here.
  */
-@property --story-progress {
+@property --scene-progress {
   syntax: "<number>";
   inherits: true;
   initial-value: 1;
@@ -44,65 +48,99 @@
   initial-value: 1;
 }
 
-@variant lg {
-  @variant motion-safe {
-    @supports (animation-timeline: view()) {
-      .story-timeline {
+.scroll-scene-pinned {
+  --scene-start: 0;
+  --scene-end: 1;
+}
+
+.scroll-scene-cover {
+  --scene-start: 0.1;
+  --scene-end: 0.55;
+}
+
+@variant motion-safe {
+  @supports (animation-timeline: view()) {
+    @variant lg {
+      .scroll-scene-pinned {
         /* A duration is still required by Firefox for scroll-driven animations to apply. */
-        animation: story-progress 1ms linear both;
+        animation: scene-progress 1ms linear both;
         animation-timeline: view();
-        animation-range: contain 0% contain 100%;
+        animation-range: contain calc(var(--scene-start) * 100%) contain calc(var(--scene-end) * 100%);
       }
     }
 
-    @supports not (animation-timeline: view()) {
-      .story-timeline {
-        --story-progress: var(--story-scroll, 1);
+    .scroll-scene-cover {
+      animation: scene-progress 1ms linear both;
+      animation-timeline: view();
+      animation-range: cover calc(var(--scene-start) * 100%) cover calc(var(--scene-end) * 100%);
+    }
+  }
+
+  @supports not (animation-timeline: view()) {
+    @variant lg {
+      .scroll-scene-pinned {
+        --scene-progress: var(--scene-scroll, 1);
       }
+    }
+
+    .scroll-scene-cover {
+      --scene-progress: var(--scene-scroll, 1);
     }
   }
 }
 
-@keyframes story-progress {
+@keyframes scene-progress {
   from {
-    --story-progress: 0;
+    --scene-progress: 0;
   }
   to {
-    --story-progress: 1;
+    --scene-progress: 1;
   }
 }
 
-.story-part {
-  --t: clamp(0, (var(--story-progress) - var(--from)) / (var(--to) - var(--from)), 1);
+.scene-part {
+  --t: clamp(0, (var(--scene-progress) - var(--from)) / (var(--to) - var(--from)), 1);
 }
 
-.story-sheet {
+.scene-sheet {
   translate: 0 calc((1 - var(--t)) * 58%);
 }
 
-.story-write {
+.scene-write {
   opacity: calc(0.15 + var(--t) * 0.85);
 }
 
-.story-fade {
+.scene-fade {
   opacity: var(--t);
   translate: 0 calc((1 - var(--t)) * 1.5rem);
 }
 
-.story-check {
+.scene-check {
   opacity: var(--t);
   scale: calc(0.4 + var(--t) * 0.6);
 }
 
-.story-counter {
+/* A day of the streak filling up: the ring is there from the start, the fill grows into it. */
+.scene-fill {
+  scale: var(--t);
+  opacity: var(--t);
+}
+
+/* Strokes drawn on the board. Paths declare pathLength="1" so the dash math works on any length. */
+.scene-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--t));
+}
+
+.scene-counter {
   --sources-checked: clamp(
     1,
-    round(down, (var(--story-progress) - var(--count-start)) / var(--count-step) + 1, 1),
+    round(down, (var(--scene-progress) - var(--count-start)) / var(--count-step) + 1, 1),
     var(--count-max)
   );
   counter-reset: sources-checked var(--sources-checked);
 }
 
-.story-counter::after {
+.scene-counter::after {
   content: counter(sources-checked);
 }

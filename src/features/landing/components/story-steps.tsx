@@ -55,7 +55,7 @@ function Step({ step, index }: { step: StoryStep; index: number }) {
         <span className="block text-muted">{step.echo}</span>
       </h3>
       <p className="mt-6 max-w-md text-lg leading-relaxed text-muted">{step.body}</p>
-      <div className="story-part story-fade mt-10 max-w-md" style={stepFragmentSlice(index)}>
+      <div className="scene-part scene-fade mt-10 max-w-md" style={stepFragmentSlice(index)}>
         <Fragment />
       </div>
     </li>
