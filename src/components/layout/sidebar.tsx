@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SidebarSession } from "@/src/components/layout/sidebar-session";
 import { mainNavItems } from "@/src/lib/navigation";
 
 interface SidebarProps {
@@ -44,9 +45,7 @@ export function Sidebar({ currentPath }: SidebarProps) {
       </nav>
 
       <div className="border-t border-border p-4">
-        <p className="text-xs text-muted">
-          Proyecto académico · Cuatrimestre 2026
-        </p>
+        <SidebarSession />
       </div>
     </aside>
   );
