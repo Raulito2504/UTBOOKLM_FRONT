@@ -18,6 +18,7 @@ import type {
   AddRoomMemberInput,
   AddRoomMemberRequest,
   AssignableRoomRole,
+  BoardTicket,
   CreateRoomRequest,
   RoomCandidateListResponse,
   RoomListResponse,
@@ -181,4 +182,15 @@ export async function leaveRoom(roomId: string): Promise<void> {
     return;
   }
   await apiClient<void>(`/rooms/${roomId}/members/me`, { method: "DELETE" });
+}
+
+/**
+ * POST /api/v1/rooms/:room_id/board/ticket
+ *
+ * There is no mock: the board only works against the real backend.
+ */
+export async function createBoardTicket(roomId: string): Promise<BoardTicket> {
+  return apiClient<BoardTicket>(`/rooms/${roomId}/board/ticket`, {
+    method: "POST",
+  });
 }

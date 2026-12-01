@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { Badge } from "@/src/components/ui/badge";
 import { Button } from "@/src/components/ui/button";
 import type { StudyRoom } from "@/src/types/rooms";
@@ -49,9 +51,11 @@ export function RoomCard({
       <div className="mt-auto flex flex-wrap gap-2 pt-4">
         {room.is_member ? (
           <>
-            <Button variant="primary" className="flex-1">
-              Entrar a la pizarra
-            </Button>
+            <Link href={`/rooms/${room.id}/board`} className="flex-1">
+              <Button variant="primary" className="w-full">
+                Entrar a la pizarra
+              </Button>
+            </Link>
             {room.role === "owner" ? (
               <OwnerActions
                 room={room}
@@ -78,10 +82,6 @@ export function RoomCard({
           </Button>
         )}
       </div>
-
-      <p className="mt-3 text-[10px] text-muted">
-        Colaboración en tiempo real vía WebSocket (/ws/rooms/:id)
-      </p>
     </article>
   );
 }

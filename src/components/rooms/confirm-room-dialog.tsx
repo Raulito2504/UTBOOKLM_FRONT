@@ -2,7 +2,7 @@ import { Button } from "@/src/components/ui/button";
 import type { StudyRoom } from "@/src/types/rooms";
 import { ModalDialog } from "./modal-dialog";
 
-export type RoomConfirmationKind = "delete" | "leave";
+export type RoomConfirmationKind = "delete" | "leave" | "clear";
 
 export interface RoomConfirmation {
   kind: RoomConfirmationKind;
@@ -41,6 +41,12 @@ const confirmationCopy: Record<
       `Dejarás de ser miembro de «${room.name}». Si es privada, necesitarás que te inviten de nuevo.`,
     confirm: "Salir",
     confirming: "Saliendo...",
+  },
+  clear: {
+    title: "¿Limpiar la pizarra?",
+    describe: () => "Se borrarán todos los trazos para todos los miembros.",
+    confirm: "Limpiar",
+    confirming: "Limpiando...",
   },
 };
 
