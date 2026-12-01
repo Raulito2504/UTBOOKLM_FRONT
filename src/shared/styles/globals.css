@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "./tokens.css";
+@import "./motion.css";
 
 :root {
   --background: #f8fafc;
@@ -22,8 +24,48 @@
   --color-border: var(--border);
   --color-card: var(--card);
   --color-error: var(--error);
+  --color-surface: var(--surface);
+  --color-on-solid: var(--on-solid);
+  --color-accent: var(--accent);
+  --color-halo: var(--halo);
+  --color-halo-deep: var(--halo-deep);
+  --color-glass: var(--glass-bg);
+  --color-glass-edge: var(--glass-edge);
+  --radius-glass: var(--glass-radius);
+  --blur-glass: var(--glass-blur);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-manrope);
+  --font-data: var(--font-jetbrains-mono);
+}
+
+@theme {
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --aspect-phone: 9 / 19.5;
+  --blur-atmosphere: 48px;
+  --radius-device: 3rem;
+  --radius-screen: 2.5rem;
+  --leading-display: 1.02;
+  --tracking-display: -0.035em;
+  --text-2xs: 0.625rem;
+}
+
+/*
+ * The glass material. Every glass surface uses this utility through the Glass primitive; no component
+ * sets its own blur or translucency.
+ */
+@utility glass {
+  background-color: var(--glass-bg-solid);
+  background-image: linear-gradient(to bottom, var(--glass-highlight), transparent 35%);
+  border: 1px solid var(--glass-edge);
+
+  @supports (backdrop-filter: blur(1px)) {
+    background-color: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  }
 }
 
 body {

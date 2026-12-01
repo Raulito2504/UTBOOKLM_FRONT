@@ -1,0 +1,27 @@
+/*
+ * Motion classes, all in one file. Every class starts from the element's final, visible state and only
+ * animates into it, so content never depends on an animation finishing. With prefers-reduced-motion the
+ * final state shows with no movement.
+ */
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-rise: 1100ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion-rise {
+    animation: rise var(--duration-rise) var(--ease-out-expo) both;
+  }
+
+  .motion-rise-late {
+    animation: rise var(--duration-rise) var(--ease-out-expo) 180ms both;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14%);
+    filter: blur(6px);
+  }
+}

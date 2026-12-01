@@ -1,0 +1,54 @@
+/*
+ * Glass world tokens. Scoped to [data-world="glass"] so app screens keep their current look until each
+ * one opts in. The semantic names (background, foreground, muted, border) are the same ones the app uses;
+ * the world only gives them new values and adds its own.
+ */
+/* Declared at the root so the overscroll fill below can read it too. */
+:root {
+  --glass-ground: oklch(0.14 0.005 260);
+}
+
+[data-world="glass"] {
+  --background: var(--glass-ground);
+  --foreground: oklch(0.97 0.003 260);
+  --muted: oklch(0.75 0.008 260);
+  --border: oklch(1 0 0 / 0.1);
+
+  --surface: oklch(0.19 0.006 260);
+  --on-solid: oklch(0.16 0.005 260);
+
+  /* "Verified source" only: never decoration, never a button. */
+  --accent: oklch(0.8 0.17 152);
+
+  /* Atmosphere behind the glass: silver light, not interface colour. */
+  --halo: oklch(0.88 0.008 250);
+  --halo-deep: oklch(0.6 0.012 250);
+
+  --glass-bg: oklch(0.27 0.006 260 / 0.42);
+  --glass-bg-solid: oklch(0.23 0.006 260 / 0.94);
+  --glass-edge: oklch(1 0 0 / 0.1);
+  --glass-highlight: oklch(1 0 0 / 0.09);
+  --glass-blur: 28px;
+  --glass-radius: 2rem;
+
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  color-scheme: dark;
+  scrollbar-color: var(--glass-edge) transparent;
+}
+
+/* The page behind an overscroll bounce belongs to the world too. */
+:root:has([data-world="glass"]) body {
+  background: var(--glass-ground);
+}
+
+[data-world="glass"] ::selection {
+  background: color-mix(in oklch, var(--halo) 30%, transparent);
+  color: var(--foreground);
+}
+
+[data-world="glass"] :focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 3px;
+}
