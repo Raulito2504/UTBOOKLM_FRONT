@@ -2,16 +2,24 @@ import { apiClient } from "@/src/lib/api/client";
 import { USE_MOCK_DATA } from "@/src/lib/api/config";
 import {
   createMockRoom,
+  getMockRoomMembers,
   getMockRooms,
   joinMockRoom,
+  leaveMockRoom,
   removeMockRoom,
+  removeMockRoomMember,
+  updateMockMemberRole,
   updateMockRoom,
 } from "@/src/lib/mock/rooms";
 import { delay } from "@/src/lib/utils/delay";
 import type {
+  AssignableRoomRole,
   CreateRoomRequest,
   RoomListResponse,
+  RoomMember,
+  RoomMemberListResponse,
   StudyRoom,
+  UpdateMemberRoleRequest,
   UpdateRoomRequest,
 } from "@/src/types/rooms";
 
@@ -86,4 +94,58 @@ export async function getRoom(id: string): Promise<StudyRoom> {
     return room;
   }
   return apiClient<StudyRoom>(`/rooms/${id}`);
+}
+
+/** GET /api/v1/rooms/:room_id/members */
+export async function listRoomMembers(
+  roomId: string,
+): Promise<RoomMemberListResponse> {
+  if (USE_MOCK_DATA) {
+    await delay(200);
+    const items = getMockRoomMembers(roomId);
+    return { items, total: items.length };
+  }
+  return apiClient<RoomMemberListResponse>(`/rooms/${roomId}/members`);
+}
+
+/** PATCH /api/v1/rooms/:room_id/members/:user_id (owner only) */
+export async function updateMemberRole(
+  roomId: string,
+  userId: string,
+  role: AssignableRoomRole,
+): Promise<RoomMember> {
+  if (USE_MOCK_DATA) {
+    await delay(300);
+    return updateMockMemberRole(roomId, userId, role);
+  }
+  const request: UpdateMemberRoleRequest = { role };
+  return apiClient<RoomMember>(`/rooms/${roomId}/members/${userId}`, {
+    method: "PATCH",
+    body: JSON.stringify(request),
+  });
+}
+
+/** DELETE /api/v1/rooms/:room_id/members/:user_id (owner only) */
+export async function removeRoomMember(
+  roomId: string,
+  userId: string,
+): Promise<void> {
+  if (USE_MOCK_DATA) {
+    await delay(300);
+    removeMockRoomMember(roomId, userId);
+    return;
+  }
+  await apiClient<void>(`/rooms/${roomId}/members/${userId}`, {
+    method: "DELETE",
+  });
+}
+
+/** DELETE /api/v1/rooms/:room_id/members/me */
+export async function leaveRoom(roomId: string): Promise<void> {
+  if (USE_MOCK_DATA) {
+    await delay(300);
+    leaveMockRoom(roomId);
+    return;
+  }
+  await apiClient<void>(`/rooms/${roomId}/members/me`, { method: "DELETE" });
 }
