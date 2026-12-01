@@ -31,6 +31,10 @@
   --glass-blur: 28px;
   --glass-radius: 2rem;
 
+  /* Background grid: texture that keeps empty space from reading as void. */
+  --grid-line: oklch(1 0 0 / 0.045);
+  --grid-size: 4.5rem;
+
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-manrope), system-ui, sans-serif;
@@ -51,4 +55,9 @@
 [data-world="glass"] :focus-visible {
   outline: 2px solid var(--foreground);
   outline-offset: 3px;
+}
+
+/* Disclosure summaries draw their own icon; hide the browser's marker (Safari still uses this pseudo). */
+[data-world="glass"] summary::-webkit-details-marker {
+  display: none;
 }

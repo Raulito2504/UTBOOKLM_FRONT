@@ -129,3 +129,37 @@ export const demoRoom = {
   /** Phases drawn on the board, left to right. */
   boardPhases: ["Requisitos", "Diseño", "Código", "Pruebas"],
 };
+
+/** A generated flashcard: the app's types are Definición, Concepto and Aplicación. */
+export const demoFlashcard = {
+  type: "Concepto",
+  question: "¿Qué caracteriza al modelo en cascada?",
+  answer: "Avanza por fases que se cierran una tras otra, así que un cambio tardío obliga a rehacer trabajo.",
+  document: consultedDocument.title,
+};
+
+/** A practice exam question: exams have 10 questions of multiple choice, true or false and open answer. */
+export const demoExamQuestion = {
+  examTitle: "Examen de práctica · Ingeniería de Software",
+  questionCount: 10,
+  position: 3,
+  prompt: "¿Qué metodología entrega el trabajo en sprints de dos a cuatro semanas?",
+  options: ["Cascada", "Scrum", "Modelo en V"],
+  chosenOption: "Scrum",
+};
+
+export type DocumentStatus = "Indexado" | "Procesando";
+
+/** The shared library with each document's indexing status. */
+export const demoLibrary: { title: string; fileType: DemoDocument["fileType"]; status: DocumentStatus }[] = [
+  { title: recentDocuments[0].title, fileType: recentDocuments[0].fileType, status: "Indexado" },
+  { title: recentDocuments[1].title, fileType: recentDocuments[1].fileType, status: "Indexado" },
+  { title: "Estadística: pruebas de hipótesis", fileType: "PDF", status: "Procesando" },
+];
+
+/** The summary the app generates from the selected documents. */
+export const demoSummary = [
+  "Cascada ordena el proyecto en fases secuenciales con entregables al cierre de cada una.",
+  "Scrum trabaja en sprints cortos y revisa el plan al terminar cada uno.",
+  "Elegir entre ambos depende de qué tan estables sean los requisitos.",
+];

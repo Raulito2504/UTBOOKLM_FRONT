@@ -132,6 +132,11 @@
   stroke-dashoffset: calc(1 - var(--t));
 }
 
+/* A flashcard turning over: the card holds both faces, the back face is pre-rotated 180deg. */
+.scene-flip {
+  rotate: y calc(var(--t) * 180deg);
+}
+
 .scene-counter {
   --sources-checked: clamp(
     1,

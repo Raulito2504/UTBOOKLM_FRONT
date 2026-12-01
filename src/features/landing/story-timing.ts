@@ -19,6 +19,7 @@ const STEP_FRAGMENTS = { start: 0.2, step: 1 / 3, length: 0.12 };
  */
 const STREAK_DAYS = { start: 0.1, step: 0.13, length: 0.12 };
 const BOARD_STROKES = { start: 0, step: 0.09, length: 0.2 };
+const BENTO = { flip: { from: 0.3, to: 0.6 }, examChoice: { from: 0.4, to: 0.55 } };
 
 /** A slice of the story progress, published to CSS as `--from` / `--to`. */
 export function storySlice(from: number, to: number): CSSProperties {
@@ -61,4 +62,12 @@ export function streakDaySlice(dayIndex: number): CSSProperties {
 export function boardStrokeSlice(strokeIndex: number): CSSProperties {
   const from = BOARD_STROKES.start + strokeIndex * BOARD_STROKES.step;
   return storySlice(from, from + BOARD_STROKES.length);
+}
+
+export function flashcardFlipSlice(): CSSProperties {
+  return storySlice(BENTO.flip.from, BENTO.flip.to);
+}
+
+export function examChoiceSlice(): CSSProperties {
+  return storySlice(BENTO.examChoice.from, BENTO.examChoice.to);
 }

@@ -5,7 +5,7 @@ export function ClosingSection() {
   return (
     <section aria-labelledby="closing-title" className="relative isolate">
       <Atmosphere />
-      <div className="mx-auto flex min-h-svh max-w-6xl flex-col justify-center px-6 py-32">
+      <div className="mx-auto flex max-w-6xl flex-col justify-center px-6 py-32 lg:py-40">
         <h2
           id="closing-title"
           className="max-w-3xl text-balance text-5xl font-medium leading-display tracking-display sm:text-6xl lg:text-7xl"

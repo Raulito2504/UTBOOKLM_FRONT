@@ -19,7 +19,7 @@ const commitments = [
 
 export function TrustSection() {
   return (
-    <section aria-labelledby="trust-title" className="mx-auto max-w-6xl px-6 py-32">
+    <section aria-labelledby="trust-title" className="mx-auto max-w-6xl px-6 py-20 lg:py-24">
       <div className="grid gap-12 lg:grid-cols-3">
         <h2
           id="trust-title"

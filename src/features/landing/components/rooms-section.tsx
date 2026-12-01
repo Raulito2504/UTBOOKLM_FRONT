@@ -7,7 +7,7 @@ import { WhiteboardSketch } from "./whiteboard-sketch";
 
 export function RoomsSection() {
   return (
-    <section aria-labelledby="rooms-title" className="mx-auto max-w-6xl px-6 py-32">
+    <section aria-labelledby="rooms-title" className="mx-auto max-w-6xl px-6 py-20 lg:py-24">
       <h2
         id="rooms-title"
         className="max-w-2xl text-balance text-4xl font-medium leading-display tracking-display sm:text-5xl lg:text-6xl"

@@ -68,6 +68,15 @@
   }
 }
 
+/* The world's background grid, fading out from the upper centre. Decorative; used once per page. */
+@utility world-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, black, transparent);
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

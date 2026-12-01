@@ -6,7 +6,7 @@ import { PhoneMockup } from "./phone-mockup";
 
 export function StreakSection() {
   return (
-    <section aria-labelledby="streak-title" className="mx-auto max-w-6xl px-6 py-32">
+    <section aria-labelledby="streak-title" className="mx-auto max-w-6xl px-6 py-20 lg:py-24">
       <ScrollScene kind="cover" className="grid items-center gap-16 lg:grid-cols-2">
         <figure className="order-2 flex flex-col items-center gap-4 lg:order-1">
           <PhoneMockup className="w-72 sm:w-80">
