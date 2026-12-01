@@ -37,10 +37,19 @@ export type RoomAccessSettings = Pick<
   "visibility" | "join_role"
 >;
 
-export interface RoomMember {
+/** A person of the organization the owner can still add to a room. */
+export interface RoomCandidate {
   user_id: string;
   name: string;
   email: string;
+}
+
+export interface RoomCandidateListResponse {
+  items: RoomCandidate[];
+  total: number;
+}
+
+export interface RoomMember extends RoomCandidate {
   role: RoomRole;
   joined_at: string;
 }
@@ -48,6 +57,18 @@ export interface RoomMember {
 export interface RoomMemberListResponse {
   items: RoomMember[];
   total: number;
+}
+
+/** What the caller of `addRoomMember` provides. */
+export interface AddRoomMemberInput {
+  userId: string;
+  role: AssignableRoomRole;
+}
+
+/** Wire shape of `POST /rooms/:room_id/members`. */
+export interface AddRoomMemberRequest {
+  user_id: string;
+  role: AssignableRoomRole;
 }
 
 export interface UpdateMemberRoleRequest {

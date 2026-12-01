@@ -2,6 +2,7 @@ import { ApiError } from "@/src/lib/api/client";
 import type {
   AssignableRoomRole,
   CreateRoomRequest,
+  RoomCandidate,
   RoomMember,
   RoomRole,
   StudyRoom,
@@ -147,6 +148,34 @@ export function getMockRoomMembers(roomId: string): RoomMember[] {
   return [...rosterOf(room)];
 }
 
+export function getMockRoomCandidates(roomId: string): RoomCandidate[] {
+  const room = findOwnedRoomOrThrow(roomId);
+  const memberIds = new Set(rosterOf(room).map((m) => m.user_id));
+  return OTHER_PEOPLE.filter((person) => !memberIds.has(person.user_id));
+}
+
+export function addMockRoomMember(
+  roomId: string,
+  userId: string,
+  role: AssignableRoomRole,
+): RoomMember {
+  const room = findOwnedRoomOrThrow(roomId);
+  const roster = rosterOf(room);
+
+  const person = OTHER_PEOPLE.find((p) => p.user_id === userId);
+  if (!person) throw mockApiError(404, "user_not_found", "Persona no encontrada");
+  if (roster.some((m) => m.user_id === userId)) {
+    throw mockApiError(409, "already_room_member", "Ya es miembro de la sala");
+  }
+  if (roster.length >= room.max_members) {
+    throw mockApiError(409, "room_full", "La sala está llena");
+  }
+
+  const added: RoomMember = { ...person, role, joined_at: new Date().toISOString() };
+  appendMember(room, added);
+  return added;
+}
+
 export function updateMockMemberRole(
   roomId: string,
   userId: string,
@@ -217,7 +246,17 @@ function dropMember(room: StudyRoom, userId: string): void {
     is_member: leftItself ? false : room.is_member,
     role: leftItself ? null : room.role,
   };
-  roomsStore = roomsStore.map((r) => (r.id === room.id ? updated : r));
+  replaceStoredRoom(updated);
+}
+
+function appendMember(room: StudyRoom, member: RoomMember): void {
+  const roster = [...rosterOf(room), member];
+  rostersByRoom.set(room.id, roster);
+  replaceStoredRoom({ ...room, member_count: roster.length });
+}
+
+function replaceStoredRoom(updated: StudyRoom): void {
+  roomsStore = roomsStore.map((r) => (r.id === updated.id ? updated : r));
 }
 
 /** A joiner appears in the roster only if it was already built from the room. */

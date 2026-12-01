@@ -4,11 +4,13 @@ import { useState } from "react";
 import { Button } from "@/src/components/ui/button";
 import { DismissibleAlert } from "@/src/components/ui/dismissible-alert";
 import {
+  addRoomMember,
   removeRoomMember,
   updateMemberRole,
   updateRoom,
 } from "@/src/services/rooms";
 import type {
+  AddRoomMemberInput,
   AssignableRoomRole,
   RoomAccessSettings,
   RoomMember,
@@ -16,8 +18,10 @@ import type {
 } from "@/src/types/rooms";
 import { ModalDialog } from "./modal-dialog";
 import { RoomAccessSection } from "./room-access-section";
-import { tryRoomAction } from "./room-errors";
+import { RoomAddMemberSection } from "./room-add-member-section";
+import { type RoomActionFailure, tryRoomAction } from "./room-errors";
 import { RoomMembersSection } from "./room-members-section";
+import { useRoomCandidates } from "./use-room-candidates";
 import { useRoomMembers } from "./use-room-members";
 
 interface RoomSharingDialogProps {
@@ -37,14 +41,21 @@ export function RoomSharingDialog({
   onRoomGone,
   onDismiss,
 }: RoomSharingDialogProps) {
+  const canManage = room?.role === "owner";
   const { members, setMembers, loadError } = useRoomMembers(room?.id);
+  const {
+    candidates,
+    setCandidates,
+    loadError: candidatesLoadError,
+    refreshCandidates,
+  } = useRoomCandidates(canManage ? room.id : undefined);
   const [alertMessage, setAlertMessage] = useState<string | null>(null);
   const [savingAccess, setSavingAccess] = useState(false);
+  const [addingMember, setAddingMember] = useState(false);
   const [busyUserId, setBusyUserId] = useState<string | null>(null);
   const [removalUserId, setRemovalUserId] = useState<string | null>(null);
 
-  const isLocked = savingAccess || busyUserId !== null;
-  const canManage = room?.role === "owner";
+  const isLocked = savingAccess || addingMember || busyUserId !== null;
 
   function handleDismiss() {
     setAlertMessage(null);
@@ -58,6 +69,20 @@ export function RoomSharingDialog({
       onRoomChange(await updateRoom(target.id, settings));
     });
     setSavingAccess(false);
+  }
+
+  async function handleAddMember(target: StudyRoom, input: AddRoomMemberInput) {
+    setAddingMember(true);
+    const failure = await runSharingAction(target, async () => {
+      const added = await addRoomMember(target.id, input);
+      setMembers((current) => current && [...current, added]);
+      setCandidates((current) =>
+        current && current.filter((c) => c.user_id !== added.user_id),
+      );
+      onRoomChange({ ...target, member_count: target.member_count + 1 });
+    });
+    setAddingMember(false);
+    if (failure?.staleCandidate) refreshCandidates();
   }
 
   async function handleRoleChange(
@@ -88,13 +113,17 @@ export function RoomSharingDialog({
     setBusyUserId(null);
   }
 
-  async function runSharingAction(target: StudyRoom, action: () => Promise<void>) {
+  async function runSharingAction(
+    target: StudyRoom,
+    action: () => Promise<void>,
+  ): Promise<RoomActionFailure | null> {
     setAlertMessage(null);
     const failure = await tryRoomAction(action);
-    if (!failure) return;
+    if (!failure) return null;
 
     setAlertMessage(failure.message);
     if (failure.roomGone) onRoomGone(target.id, failure.message);
+    return failure;
   }
 
   return (
@@ -126,6 +155,17 @@ export function RoomSharingDialog({
               room={room}
               saving={savingAccess}
               onSave={(settings) => handleSaveAccess(room, settings)}
+            />
+          )}
+
+          {canManage && (
+            <RoomAddMemberSection
+              candidates={candidates}
+              loadError={candidatesLoadError}
+              defaultRole={room.join_role}
+              adding={addingMember}
+              locked={isLocked}
+              onAdd={(input) => handleAddMember(room, input)}
             />
           )}
 

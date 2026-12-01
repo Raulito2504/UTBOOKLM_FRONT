@@ -1,7 +1,9 @@
 import { apiClient } from "@/src/lib/api/client";
 import { USE_MOCK_DATA } from "@/src/lib/api/config";
 import {
+  addMockRoomMember,
   createMockRoom,
+  getMockRoomCandidates,
   getMockRoomMembers,
   getMockRooms,
   joinMockRoom,
@@ -13,8 +15,11 @@ import {
 } from "@/src/lib/mock/rooms";
 import { delay } from "@/src/lib/utils/delay";
 import type {
+  AddRoomMemberInput,
+  AddRoomMemberRequest,
   AssignableRoomRole,
   CreateRoomRequest,
+  RoomCandidateListResponse,
   RoomListResponse,
   RoomMember,
   RoomMemberListResponse,
@@ -106,6 +111,34 @@ export async function listRoomMembers(
     return { items, total: items.length };
   }
   return apiClient<RoomMemberListResponse>(`/rooms/${roomId}/members`);
+}
+
+/** GET /api/v1/rooms/:room_id/candidates (owner only) */
+export async function listRoomCandidates(
+  roomId: string,
+): Promise<RoomCandidateListResponse> {
+  if (USE_MOCK_DATA) {
+    await delay(200);
+    const items = getMockRoomCandidates(roomId);
+    return { items, total: items.length };
+  }
+  return apiClient<RoomCandidateListResponse>(`/rooms/${roomId}/candidates`);
+}
+
+/** POST /api/v1/rooms/:room_id/members (owner only) */
+export async function addRoomMember(
+  roomId: string,
+  { userId, role }: AddRoomMemberInput,
+): Promise<RoomMember> {
+  if (USE_MOCK_DATA) {
+    await delay(300);
+    return addMockRoomMember(roomId, userId, role);
+  }
+  const request: AddRoomMemberRequest = { user_id: userId, role };
+  return apiClient<RoomMember>(`/rooms/${roomId}/members`, {
+    method: "POST",
+    body: JSON.stringify(request),
+  });
 }
 
 /** PATCH /api/v1/rooms/:room_id/members/:user_id (owner only) */
