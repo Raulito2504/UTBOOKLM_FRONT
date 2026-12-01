@@ -1,4 +1,4 @@
-import { apiClient } from "@/src/lib/api/client";
+import { apiClient } from "@/src/shared/api/client";
 import type { AuthResponse, ForgotPasswordRequest, ForgotPasswordResponse, LoginRequest, MessageResponse, RegisterRequest, ResetPasswordRequest, User } from "../types";
 
 export const authService = {

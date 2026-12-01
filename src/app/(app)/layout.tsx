@@ -1,4 +1,4 @@
-import { AppShell } from "@/src/components/layout/app-shell";
+import { AppShell } from "@/src/shared/layout/app-shell";
 import { PrivateRoute } from "@/src/features/auth/guards";
 
 export default function AppLayout({

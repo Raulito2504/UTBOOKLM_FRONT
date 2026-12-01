@@ -1,4 +1,4 @@
-import { RoomBoardView } from "@/src/components/rooms/board/room-board-view";
+import { RoomBoardView } from "@/src/features/rooms/components/board/room-board-view";
 
 export default async function RoomBoardPage({
   params,

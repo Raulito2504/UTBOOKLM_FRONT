@@ -1,4 +1,4 @@
-import { apiClient } from "@/src/lib/api/client";
+import { apiClient } from "@/src/shared/api/client";
 import type { CreateInvitationRequest, Invitation, InvitationPreview } from "../types";
 
 export const invitationService = {

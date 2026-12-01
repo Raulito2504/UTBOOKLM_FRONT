@@ -1,4 +1,4 @@
-import { FlashcardsView } from "@/src/components/flashcards/flashcards-view";
+import { FlashcardsView } from "@/src/features/flashcards/components/flashcards-view";
 
 export default function FlashcardsPage() {
   return <FlashcardsView />;
