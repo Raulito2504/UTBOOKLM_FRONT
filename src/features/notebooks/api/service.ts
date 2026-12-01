@@ -1,4 +1,4 @@
-import { apiClient } from "@/src/lib/api/client";
+import { apiClient } from "@/src/shared/api/client";
 import type { ChatMessage, ChatNotebook, CreateNotebookRequest, NotebookCard, NotebookDocument, RagGenerateResponse } from "../types";
 
 export const listNotebooks = (limit = 24, offset = 0) => apiClient<NotebookCard[]>(`/notebooks?limit=${limit}&offset=${offset}`);
