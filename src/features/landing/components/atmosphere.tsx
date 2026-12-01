@@ -1,14 +1,25 @@
 /**
  * Silver light behind the glass: blurred light curves and soft radial glows. Pure background ambience;
- * it carries no meaning and is hidden from assistive technology.
+ * it carries no meaning and is hidden from assistive technology. The light stays pinned behind the
+ * viewport while the story scrolls, so the pinned phone never loses it.
  */
 export function Atmosphere() {
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-clip">
+      <div className="sticky top-0 h-svh">
+        <Glows />
+        <LightCurves />
+      </div>
+    </div>
+  );
+}
+
+function Glows() {
+  return (
+    <>
       <div className="absolute -right-40 top-10 size-160 rounded-full bg-halo/15 blur-atmosphere" />
       <div className="absolute -left-56 bottom-0 size-140 rounded-full bg-halo-deep/25 blur-atmosphere" />
-      <LightCurves />
-    </div>
+    </>
   );
 }
 

@@ -24,7 +24,7 @@ export const demoQuestion = "¿En qué se diferencia el modelo en cascada de Scr
 
 export const answerPassages: AnswerPassage[] = [
   {
-    text: "El modelo en cascada avanza por fases que se cierran una tras otra: requisitos, diseño, implementación y pruebas.",
+    text: "El modelo en cascada avanza por fases que se cierran una tras otra.",
     source: { number: 1, document: "Ingeniería de Software, Unidad 5", page: 12 },
   },
   {
@@ -47,3 +47,35 @@ export const answerPassages: AnswerPassage[] = [
 
 export const sourcesChecked = answerPassages.filter((passage) => passage.source).length;
 export const sourcesTotal = answerPassages.length;
+
+/** The document the demo question is asked about: the first recent one, selected in the picker. */
+export const consultedDocument = recentDocuments[0];
+
+export interface RetrievedFragment {
+  page: number;
+  excerpt: string;
+}
+
+/** What the search finds in the consulted document before the answer is written. */
+export const retrievedFragments: RetrievedFragment[] = [
+  {
+    page: 12,
+    excerpt: "En el modelo en cascada cada fase se cierra antes de que empiece la siguiente.",
+  },
+  {
+    page: 14,
+    excerpt: "Un cambio de requisitos en una fase avanzada obliga a regresar a las fases anteriores.",
+  },
+  {
+    page: 21,
+    excerpt: "Scrum organiza el trabajo en sprints de dos a cuatro semanas con revisión al cierre.",
+  },
+];
+
+/** The first cited source, opened the way the app's "Fuentes citadas" list shows it. */
+export const openedCitation = {
+  number: 1,
+  document: consultedDocument.title,
+  page: retrievedFragments[0].page,
+  excerpt: retrievedFragments[0].excerpt,
+};

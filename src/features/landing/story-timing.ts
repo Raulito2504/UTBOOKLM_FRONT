@@ -1,0 +1,45 @@
+import type { CSSProperties } from "react";
+
+/*
+ * When each part of the scroll story plays, as slices of the story's progress (0 = top of the page, 1 = the
+ * last step centred). The scroll spans the hero plus three steps, so the steps sit near 1/3, 2/3 and 1.
+ * This file is the only place the timing lives; motion.css only maps a slice to movement.
+ */
+const SHEET_RISE = { from: 0.04, to: 0.3 };
+const WRITING = { start: 0.3, step: 0.08, length: 0.06 };
+const CHECKS = { start: 0.7, step: 0.07, length: 0.04 };
+/** Each step's product fragment appears while its step scrolls in (steps centre near 1/3, 2/3 and 1). */
+const STEP_FRAGMENTS = { start: 0.2, step: 1 / 3, length: 0.12 };
+
+/** A slice of the story progress, published to CSS as `--from` / `--to`. */
+export function storySlice(from: number, to: number): CSSProperties {
+  return { "--from": from, "--to": to };
+}
+
+export function sheetRiseSlice(): CSSProperties {
+  return storySlice(SHEET_RISE.from, SHEET_RISE.to);
+}
+
+export function passageSlice(index: number): CSSProperties {
+  const from = WRITING.start + index * WRITING.step;
+  return storySlice(from, from + WRITING.length);
+}
+
+export function checkSlice(checkIndex: number): CSSProperties {
+  const from = CHECKS.start + checkIndex * CHECKS.step;
+  return storySlice(from, from + CHECKS.length);
+}
+
+export function stepFragmentSlice(stepIndex: number): CSSProperties {
+  const from = STEP_FRAGMENTS.start + stepIndex * STEP_FRAGMENTS.step;
+  return storySlice(from, from + STEP_FRAGMENTS.length);
+}
+
+/** Drives the "Revisando fuente N de M" counter: N counts the checks already in place. */
+export function sourceCounterTiming(checkCount: number): CSSProperties {
+  return {
+    "--count-start": CHECKS.start + CHECKS.length,
+    "--count-step": CHECKS.step,
+    "--count-max": checkCount,
+  };
+}

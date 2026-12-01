@@ -1,4 +1,4 @@
-import { HeroSection } from "@/src/features/landing/components/hero-section";
+import { ProductStory } from "@/src/features/landing/components/product-story";
 import { SiteHeader } from "@/src/features/landing/components/site-header";
 
 export default function LandingPage() {
@@ -6,7 +6,7 @@ export default function LandingPage() {
     <div data-world="glass" className="min-h-svh overflow-x-clip">
       <SiteHeader />
       <main>
-        <HeroSection />
+        <ProductStory />
       </main>
     </div>
   );
