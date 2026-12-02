@@ -35,6 +35,18 @@ typography:
     fontWeight: 500
     lineHeight: 1.375
     letterSpacing: "-0.025em"
+  title-section:
+    fontFamily: "Manrope, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 500
+    lineHeight: 1.33
+    letterSpacing: "-0.025em"
+  title-card:
+    fontFamily: "Manrope, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 500
+    lineHeight: 1.375
+    letterSpacing: "-0.025em"
   body:
     fontFamily: "Manrope, system-ui, sans-serif"
     fontSize: "1.125rem"
@@ -83,6 +95,8 @@ spacing:
   pane: "32px"
   section: "80px"
   section-lg: "96px"
+  section-app: "64px"
+  card-gap: "16px"
   container: "72rem"
 components:
   action-solid:
@@ -132,6 +146,52 @@ components:
     textColor: "{colors.foreground}"
     rounded: "{rounded.full}"
     padding: "8px 8px 8px 20px"
+  nav-link:
+    textColor: "{colors.muted}"
+    typography: "{typography.action-sm}"
+    rounded: "{rounded.full}"
+    height: "36px"
+    padding: "0 12px"
+  nav-link-active:
+    backgroundColor: "{colors.hairline}"
+    textColor: "{colors.foreground}"
+  menu-panel:
+    backgroundColor: "{colors.glass-fill}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.glass}"
+    padding: "8px"
+  menu-row:
+    textColor: "{colors.muted}"
+    typography: "{typography.action-sm}"
+    rounded: "{rounded.tile}"
+    padding: "12px 16px"
+  account-panel:
+    backgroundColor: "{colors.glass-fill}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.glass}"
+    padding: "20px"
+    width: "18rem"
+  glass-card-link:
+    backgroundColor: "{colors.glass-fill}"
+    textColor: "{colors.foreground}"
+    typography: "{typography.title-card}"
+    rounded: "{rounded.glass}"
+    padding: "{spacing.tile}"
+  create-card:
+    textColor: "{colors.foreground}"
+    typography: "{typography.title-card}"
+    rounded: "{rounded.glass}"
+    padding: "{spacing.tile}"
+  create-card-mark:
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.full}"
+    size: "40px"
+  status-dot:
+    backgroundColor: "{colors.foreground}"
+    rounded: "{rounded.full}"
+    size: "6px"
+  status-dot-failed:
+    backgroundColor: "{colors.error}"
   text-field:
     textColor: "{colors.foreground}"
     typography: "{typography.body-md}"
@@ -168,6 +228,11 @@ components:
     textColor: "{colors.foreground}"
     rounded: "{rounded.full}"
     size: "40px"
+  avatar-sm:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.foreground}"
+    rounded: "{rounded.full}"
+    size: "32px"
   phone-frame:
     backgroundColor: "{colors.surface}"
     rounded: "{rounded.device}"
@@ -184,7 +249,7 @@ A deep, cool-tinted black room with frosted glass panes floating in it. Behind t
 
 The system is near-monochrome on purpose. Foreground white, a cool muted grey and translucent glass carry every surface and every action. Only two chromatic colours exist in the whole world, and each means exactly one thing: a clear green says this passage was checked against a source; a soft red says something failed. That rarity is what makes a citation land and an error read at once.
 
-Scope: the world is scoped to `[data-world="glass"]`, set by the `GlassWorld` root (which also lays the background grid once). Today the public landing (`/`) and the auth screens (`/login`, `/register`, through the `(auth)` layout) adopt it. The app screens (dashboard, documents, RAG chat, flashcards, rooms) still render the earlier light indigo look from the `:root` tokens in `globals.css` until each one adopts the world in its own feature. That earlier look is legacy, not part of this system; new screens adopt the glass world.
+Scope: the world is scoped to `[data-world="glass"]`, set by the `GlassWorld` root (which also lays the background grid once). Today the public landing (`/`), the auth screens (`/login`, `/register`, through the `(auth)` layout) and the dashboard (`/dashboard`) adopt it. An app screen adopts it by living in the `(app)/(glass)` route group, whose layout nests `GlassWorld` > `PrivateRoute` > `GlassAppShell` (the navbar pill and the content column), so even the session check renders inside the world. The other app screens (documents, RAG chat, flashcards, streaks, rooms, web tour) stay in `(app)/(legacy)` with the legacy shell and the earlier light indigo look from the `:root` tokens in `globals.css` until each one moves to `(glass)` in its own feature. That earlier look is legacy, not part of this system; new screens adopt the glass world.
 
 **Key Characteristics:**
 - Dark cool ground, frosted glass panes with a 1px white hairline edge and a faint top highlight, very large radii.
@@ -194,19 +259,20 @@ Scope: the world is scoped to `[data-world="glass"]`, set by the `GlassWorld` ro
 - Two-tone headlines: the statement in foreground, the turn in muted.
 - Controls on a pane are sunk, not glass: fields take the ground colour at half strength behind a hairline.
 - Motion that only ever resolves into the visible final state; scroll-scrubbed where supported.
+- In the app, everything the student can open is one glass card that is one link, with its facts at the foot; each row of cards has one band of silver light behind exactly the cards it shows.
 
 ## Colors
 
 A near-monochrome cool palette (hue ~250-260) on deep black, with a single green and a single red that are meanings, not decorations.
 
 ### Primary
-- **Chalk White** (`foreground`): text, the solid primary action fill, selected and "today" states, filled marks (streak days, chosen exam option, a checked checkbox, done and current step segments, activity levels via opacity steps of 5/15/35/60/90%).
+- **Chalk White** (`foreground`): text, the solid primary action fill, selected and "today" states, filled marks (streak days, chosen exam option, a checked checkbox, done and current step segments, activity levels via opacity steps of 5/15/35/60/90%, status dots). At 5% it is the hover layer of a card link and the hover fill of a create card.
 
 ### Tertiary
 - **Verified Green** (`verified-green`, CSS `--accent`): the source-check mark on a cited passage and the check on a retrieved fragment. Nothing else.
 
 ### Status
-- **Failure Red** (`error`, CSS `--error`, so the `error` colour utilities work inside the world): a failed submit or invalid input, and nothing else. In the form alert it colours the icon in full, the edge at 40% and the fill at 10%; the message text stays in foreground for contrast. The legacy `:root` scope keeps its own older red; inside the world this value replaces it.
+- **Failure Red** (`error`, CSS `--error`, so the `error` colour utilities work inside the world): a failed submit or invalid input, and nothing else. In the form alert it colours the icon in full, the edge at 40% and the fill at 10%; the message text stays in foreground for contrast. In the app it is also the status dot of a document whose processing failed ("Error", "con error"); indexed and processing dots stay foreground. The legacy `:root` scope keeps its own older red; inside the world this value replaces it.
 
 ### Neutral
 - **Glass Ground** (`glass-ground`): the page background, also painted under overscroll; at 50% it is the sunk fill of text fields and checkboxes.
@@ -223,7 +289,7 @@ A near-monochrome cool palette (hue ~250-260) on deep black, with a single green
 ### Named Rules
 **The One Green Rule.** Green appears only where a passage has been verified against a cited source. Never on a button, a link, a status dot, a highlight or a decoration. If green shows up anywhere else, it stops meaning "checked".
 
-**The Red Means Failed Rule.** Red appears only where something failed: a failed submit or an invalid input. Never as decoration, never for another state (warning, destructive-but-fine, "new", emphasis). If red shows up anywhere else, it stops meaning "this went wrong".
+**The Red Means Failed Rule.** Red appears only where something failed: a failed submit, an invalid input, or a document whose processing failed (its status dot). Never as decoration, never for another state (warning, destructive-but-fine, "new", emphasis). If red shows up anywhere else, it stops meaning "this went wrong".
 
 **The Light Is Not Interface Rule.** Halo colours live behind the glass, blurred. They never fill a control, colour text, or carry state.
 
@@ -239,19 +305,23 @@ A near-monochrome cool palette (hue ~250-260) on deep black, with a single green
 
 ### Hierarchy
 - **Display** (500, 3rem / 3.75rem sm / 4.5rem lg, line-height 1.02, -0.035em): hero and closing headlines only.
-- **Headline** (500, 2.25rem / 3rem sm / 3.75rem lg, 1.02, -0.035em): section headings; text-balance, max ~36-42rem. The auth headline uses the first two steps (2.25rem, 3rem from sm).
+- **Headline** (500, 2.25rem / 3rem sm / 3.75rem lg, 1.02, -0.035em): section headings; text-balance, max ~36-42rem. The auth headline and the dashboard greeting use the first two steps (2.25rem, 3rem from sm).
 - **Title** (500, 1.25-1.5rem, snug, tracking-tight): tile titles, FAQ questions, demo answer text, step titles in a multi-step form, trust statements (up to 1.875rem).
+- **Section title** (500, 1.5rem, tracking-tight, one tone): the title of an app section ("Continúa donde te quedaste", "Tu estudio"). It names a row of cards; it is not a headline and takes no muted turn.
+- **Card title** (500, 1.125rem, snug, tracking-tight): the statement of a card (a conversation or document title, "3 días de racha"); clamped to 2-3 lines where the text comes from data.
 - **Body** (400, 1.125rem, line-height 1.625): supporting paragraphs in muted, max ~28-32rem (`max-w-md`/`max-w-lg`).
 - **Body medium** (400, 1rem, 1.5): text typed into a field; 16px so mobile Safari never zooms on focus.
 - **Body small** (400, 0.875rem): tile details, nav links, footer, list rows, field labels (at 500), hints, checkbox labels, alert messages.
 - **Action** (500, 1rem; small 0.875rem): every pill action label.
-- **Label** (JetBrains Mono 400, 0.75rem, sentence case, no extra tracking): metadata inside product UI, the "Contenido de ejemplo" captions, the step counter ("Paso 2 de 3").
+- **Label** (JetBrains Mono 400, 0.75rem, sentence case, no extra tracking): metadata inside product UI, the "Contenido de ejemplo" captions, the step counter ("Paso 2 de 3"), the facts line at the foot of a card ("3 documentos · hace 2 h"), document and library status lines.
 - **Label micro** (JetBrains Mono 500, 0.625rem): file-type tags and weekday initials.
 
 ### Named Rules
 **The Two-Tone Headline Rule.** Major headings are two sentences: the claim in foreground, the turn on its own line in muted ("Estudia con tus apuntes." / "No con suposiciones."). Same size, same weight; only the tone changes.
 
 **The Mono Is Data Rule.** JetBrains Mono marks facts (counts, pages, file types, statuses, step counters, captions). It is never a kicker or eyebrow above a headline, never uppercase-tracked decoration.
+
+**The Hints Are Prose Rule.** A card's foot line is mono only when it states facts (counts, dates, statuses). When it tells the student what to do next ("Sube PDF o PPTX", "Cualquier actividad cuenta") it is body small in muted, never mono. A card carries one foot line: facts once there is data, a hint before.
 
 ## Layout
 
@@ -263,9 +333,11 @@ Spacing rhythm inside content: 24px tile padding, 16px gaps between tiles, 24px 
 
 Auth screens are one centred column: the two-tone headline (max ~36rem), 40px below it one glass pane (max 28rem, full width minus the gutter on mobile, 24px padding, 32px from sm). The column starts at a fixed top offset (128px, 160px from sm) instead of being vertically centred, so the headline stays still and the pane grows downward when a step or an alert is added. Inside the pane, fields stack with 20px gaps (24px between the blocks of a multi-step form); the submit is full width, or shares the row with an outline "Atrás" that hugs its label.
 
+App screens in the glass world sit in one content column: the same 72rem container with a 16px gutter (24px from sm), shared with the header pill so their edges line up; it starts 112px from the top (128px from sm) to clear the fixed navbar and ends with 80px of bottom padding. On the dashboard the two-tone greeting and its two actions share a row from lg (aligned to the bottom; below lg the actions sit 32px under it, stacked, side by side from sm), and the first section starts 56px below. Sections are 64px apart. Each opens with a title row (section title left, a muted "Ver todo" link on the same baseline right), then, 24px down, a grid of cards: one column, two from sm, four from lg (three for recent activity), 16px gaps. Cards in a row stretch to one height; each has 24px padding and pushes its foot line to the bottom edge, so the foot lines of a row align. A section with nothing to show replaces its grid with one muted body-small sentence 16px under the title.
+
 ## Elevation & Depth
 
-No box shadows anywhere. Depth comes from material and light: translucent glass (`backdrop-filter: blur(28px) saturate(140%)`) over blurred silver glows, a 1px white hairline edge and a top-down highlight gradient (highlight to transparent at 35%). Raised opaque objects (phone frame, avatars, thumbnails) use the `surface` fill plus the hairline. Controls on a pane go the other way: they sink, filled with the ground colour at 50% behind a hairline, so a field reads as a well in the glass rather than another layer.
+No box shadows anywhere. Depth comes from material and light: translucent glass (`backdrop-filter: blur(28px) saturate(140%)`) over blurred silver glows, a 1px white hairline edge and a top-down highlight gradient (highlight to transparent at 35%). Raised opaque objects (phone frame, avatars, thumbnails) use the `surface` fill plus the hairline. Controls on a pane go the other way: they sink, filled with the ground colour at 50% behind a hairline, so a field reads as a well in the glass rather than another layer. A card link brightens on hover through a 5% foreground layer laid on top of the glass, because the glass utility owns the card's own background.
 
 ### Named Rules
 **The One Blur Layer Rule.** Glass placed on another glass pane uses the inner layer: same fill, edge and highlight, no second `backdrop-filter`. Blur layers never stack. For actions this means the secondary pill on a pane is the outline variant, never the glass pill.
@@ -274,15 +346,21 @@ No box shadows anywhere. Depth comes from material and light: translucent glass 
 
 **The Single Owner Rule.** Only the Glass primitive (and the glass action pill, through the same utility) applies the material. No component sets its own blur or translucency.
 
+**The Light Behind The Cards Rule.** A row of cards gets one band of silver light (the section glow in its band shape: halo at 15%, 48px blur, the full height of the grid). From lg the band spans exactly the columns the row's cards fill (filled columns over total columns, passed as `--glow-span`); below lg it spans the full width. Light never sits behind an empty column, and a section with no cards has no glow.
+
+**The Panels Beside The Pill Rule.** A panel that opens from the header pill (the sections menu, the account panel) renders as a sibling below the pill, never inside it: the pill's `backdrop-filter` would become the panel's backdrop root, and the panel's own blur would only see the pill.
+
 ## Shapes
 
 Very large, soft radii and pills. Glass panels are 2rem; the phone frame is 3rem with a 2.5rem screen inset 8px inside it; inner chips, options, text fields, alerts and notices are 1rem; small file-type tags and checkboxes 0.375rem. Every action, the header and outline chips are full pills; avatars and status dots are circles; step-progress segments are 4px pill bars. Edges are always the 1px hairline; the only heavier outlines are a 1px foreground ring marking a selected or "today" state, and the muted checkbox edge.
+
+In the app, card links are 2rem glass panels and create cards keep the same 2rem silhouette as a hairline outline with no fill; menu rows are 1rem; the create mark is a 40px hairline circle; streak days are hairline circles (foreground edge for today) that hold a foreground dot at 60% of their width when studied; status dots are 6px circles; the navbar avatar is a 32px circle.
 
 Icons are an authored set on a 24px grid with a single 1.75 stroke, round caps and joins, inheriting `currentColor`.
 
 ## Components
 
-Shared primitives every glass screen builds from: `GlassWorld` (scope root and grid), `GlassHeader` (the header pill), `Glass` (the material), `SectionGlow` (the silver light behind a group of panes), and one action class builder shared by `ActionLink` (navigation) and `ActionButton` (submit and step changes), so a link and a button that look the same are the same.
+Shared primitives every glass screen builds from: `GlassWorld` (scope root and grid), `GlassHeader` (the header pill), `Glass` (the material), `SectionGlow` (the silver light behind a group of panes), and one action class builder shared by `ActionLink` (navigation) and `ActionButton` (submit and step changes), so a link and a button that look the same are the same. The app adds `GlassAppShell` (navbar and content column), `AppNavbar` with `AccountMenu` and the `useDisclosure` behaviour, `GlassCardLink` (a whole glass card as one link), `FileTypeTag`, and the band shape of `SectionGlow`.
 
 ### Buttons
 Calm, high-contrast pills; navigation actions are links styled as buttons, real actions are buttons with the identical look.
@@ -333,12 +411,36 @@ For a form split into short steps inside one pane.
 - A fixed glass pill header (16px from top, inside the 72rem container): wordmark in Manrope semibold back to `/`, then the screen's own actions on the right. The landing shows a muted text link that turns foreground on hover and the small solid action; an auth screen shows only the other auth action as a small glass pill.
 - Footer: a hairline top border, muted body-small text and links, foreground on hover.
 - Inline text links in a pane (the "Crea una" switch under the submit) are foreground medium weight inside muted copy, underlined on hover.
+- **App navbar:** the same pill; the wordmark leads to `/dashboard`. From lg the sections sit inline as pills (36px tall, 12px side padding, body small at medium weight): muted, foreground on hover, the current one with a hairline fill, foreground text and `aria-current="page"`. Below lg a small outline pill "Menú" ("Cerrar" while open) opens a glass panel under the pill (8px padding; full-width rows with 1rem radius and 12px 16px padding, same states). On the right, the 32px avatar opens the account panel. Both panels render beside the pill (see Elevation & Depth), close on Escape with focus returning to the trigger, and close on a press outside both trigger and panel.
+- **Account panel:** glass, 20px padding, full width minus the gutter on mobile, 18rem under the avatar from sm: a 40px avatar beside the name (body small, medium) and the email (muted, truncated), then a full-width small outline "Cerrar sesión" ("Cerrando sesión…" while it runs).
+
+### Glass Card Link
+Everything the student can open on an app screen: one glass card that is one link.
+- Glass panel (2rem, hairline, highlight), 24px padding, a column stretched to the row's height.
+- Content: an optional top line (file tag and status label), the card title, then one foot line pushed to the bottom (24px clear above it): facts in the mono label, or a hint in body small; both muted.
+- **Hover:** a 5% foreground layer on top fades in over 300ms. **Focus:** the world outline on the whole card.
+- Each card leads to where its thing continues: a conversation to its chat, a document to the library, the streak card to streaks, practice cards to flashcards, an activity card to the screen where that activity continues.
+
+### Create Card
+The action that closes a row ("Hacer una pregunta", "Subir documento").
+- A hairline outline in the 2rem glass silhouette with no glass fill, so it reads as something to do rather than something saved; 24px padding. A 40px hairline circle holding the authored plus (20px), the title in card title type 20px below, a prose hint at the foot. Hover fills it with foreground at 5%.
+- It shows only in a free grid slot: always when it stands alone (the section's first-use state), from sm when an odd number of cards precede it, from lg otherwise. It never opens a new grid row.
+
+### File Tag and Status Label
+- **File-type tag:** Chalk White fill, Ink on White mono micro at 500, 0.375rem radius, 2px 6px padding ("PDF", "PPTX").
+- **Status label:** a 6px dot and a mono label in muted ("Indexado", "Procesando", "Error"; in the library card, one line per non-zero count). The dot is foreground, pulses while processing, and is red only for a failure.
+
+### Streak Week Row
+Seven equal columns with 6px gaps: per day a hairline circle (foreground edge for today) that holds a foreground dot when the day had study, and under it the weekday initial in mono micro (foreground for today, muted otherwise). Assistive tech hears one sentence ("Esta semana: 3 días con estudio") instead of seven marks.
 
 ### Disclosure (FAQ)
 Native `details` rows separated by hairlines: title-size question, a muted plus icon that rotates 45deg when open (300ms), body answer in muted.
 
 ### Auth Shell (signature)
 Getting in is one calm glass pane over silver light: the header pill with the other auth action, the two-tone headline, one glass pane (max 28rem) at a fixed top offset so it grows downward, and the silver section glow centred behind it. Login is a single pane of fields; register splits its fields into steps inside the same pane.
+
+### Dashboard (signature)
+A shelf of things to resume, not a report: the two-tone greeting with the solid "Hacer una pregunta" and the glass "Subir documento", then rows of glass card links, each with its band of light: "Continúa donde te quedaste" (up to four conversations), "Tu estudio" (streak, library, flashcards, practice exams), "Documentos recientes", "Actividad reciente" (three columns). Rows with room end in a create card. Loading shows a pulsing skeleton (hairline-filled pills for the greeting and a section title, four empty glass cards); a load failure shows the form alert.
 
 ### Phone Mockup (signature)
 The demonstration frame: a 9:19.5 `surface` body with a hairline edge and 3rem radius, an 8px bezel, a 2.5rem screen on the ground colour with its own silver glow inside. It shows the product at work with synthetic demo content and is always captioned "Contenido de ejemplo". It is a demonstration, never a page layout.
@@ -350,6 +452,8 @@ A glass bottom sheet inside the phone: grab handle, a mono counter ("Revisando f
 - **Rise:** entry from 14% below with a 6px blur, 1100ms on `cubic-bezier(0.16, 1, 0.3, 1)`.
 - **Scroll scenes:** a scene publishes `--scene-progress` (0-1) via `animation-timeline: view()` with a script fallback; each part maps its own slice to effects (sheet rise, write, fade, check, fill, draw, flip, counter). Pinned scenes run only from `lg`; cover scenes on every size.
 - Every effect starts from the final visible state; with reduced motion, the final state shows with no movement.
+- **Pulse:** the standard 2s opacity pulse, only for something still in progress (a processing status dot, the loading skeleton), and only under `motion-safe`; with reduced motion it stays still.
+- App screens have no entry motion: Rise translates by the element's own height, which is wrong on a page-tall wrapper.
 
 ## Do's and Don'ts
 
@@ -364,6 +468,10 @@ A glass bottom sheet inside the phone: grab handle, a mono counter ("Revisando f
 - **Do** use the outline pill for a secondary action that sits on a glass pane.
 - **Do** sink fields into the pane (ground at 50%, hairline edge, 1rem radius, 16px text).
 - **Do** show a failure with the form alert: red icon, red edge at 40%, red tint at 10%, message in foreground.
+- **Do** make each thing the student can open one glass card that is one link, leading to where that thing continues.
+- **Do** put a card's facts at its foot in mono and its instructions at its foot in body small.
+- **Do** give each row of cards one band of light behind exactly the columns its cards fill.
+- **Do** render header panels beside the pill, never inside it.
 
 ### Don't:
 - **Don't** use the green for anything other than a verified source.
@@ -376,3 +484,6 @@ A glass bottom sheet inside the phone: grab handle, a mono counter ("Revisando f
 - **Don't** let a pill action wrap its label onto two lines.
 - **Don't** invent users, metrics, testimonials, logos or prices to fill a surface.
 - **Don't** carry the legacy light indigo tokens (`--primary`, `--card`, Geist) into a glass-world screen.
+- **Don't** set a hint or instruction in mono.
+- **Don't** show a create card where it would open a new grid row.
+- **Don't** spread light behind empty columns or behind a section with no cards.
