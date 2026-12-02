@@ -79,7 +79,7 @@ typography:
     lineHeight: 1.33
   label-micro:
     fontFamily: "JetBrains Mono, ui-monospace, monospace"
-    fontSize: "0.625rem"
+    fontSize: "0.6875rem"
     fontWeight: 500
     lineHeight: 1.5
 rounded:
@@ -314,7 +314,7 @@ A near-monochrome cool palette (hue ~250-260) on deep black, with a single green
 - **Body small** (400, 0.875rem): tile details, nav links, footer, list rows, field labels (at 500), hints, checkbox labels, alert messages.
 - **Action** (500, 1rem; small 0.875rem): every pill action label.
 - **Label** (JetBrains Mono 400, 0.75rem, sentence case, no extra tracking): metadata inside product UI, the "Contenido de ejemplo" captions, the step counter ("Paso 2 de 3"), the facts line at the foot of a card ("3 documentos · hace 2 h"), document and library status lines.
-- **Label micro** (JetBrains Mono 500, 0.625rem): file-type tags and weekday initials.
+- **Label micro** (JetBrains Mono 500, 0.6875rem, the 11px legibility floor): file-type tags and weekday initials.
 
 ### Named Rules
 **The Two-Tone Headline Rule.** Major headings are two sentences: the claim in foreground, the turn on its own line in muted ("Estudia con tus apuntes." / "No con suposiciones."). Same size, same weight; only the tone changes.
@@ -350,11 +350,13 @@ No box shadows anywhere. Depth comes from material and light: translucent glass 
 
 **The Panels Beside The Pill Rule.** A panel that opens from the header pill (the sections menu, the account panel) renders as a sibling below the pill, never inside it: the pill's `backdrop-filter` would become the panel's backdrop root, and the panel's own blur would only see the pill.
 
+**The Raised Panel Rule.** A panel that opens inside a pane (the notebook's "⋯" menu) is `raised`: the solid glass fill (94%), hairline and highlight, with no blur of its own. It covers the pane instead of blurring it, so it never stacks a second backdrop. A dialog is different: it opens in the top layer (native `<dialog>` with `showModal()`) over the ground dimmed to 70%, outside every pane, so it is a normal glass panel with its own blur.
+
 ## Shapes
 
 Very large, soft radii and pills. Glass panels are 2rem; the phone frame is 3rem with a 2.5rem screen inset 8px inside it; inner chips, options, text fields, alerts and notices are 1rem; small file-type tags and checkboxes 0.375rem. Every action, the header and outline chips are full pills; avatars and status dots are circles; step-progress segments are 4px pill bars. Edges are always the 1px hairline; the only heavier outlines are a 1px foreground ring marking a selected or "today" state, and the muted checkbox edge.
 
-In the app, card links are 2rem glass panels and create cards keep the same 2rem silhouette as a hairline outline with no fill; menu rows are 1rem; the create mark is a 40px hairline circle; streak days are hairline circles (foreground edge for today) that hold a foreground dot at 60% of their width when studied; status dots are 6px circles; the navbar avatar is a 32px circle.
+In the app, card links are 2rem glass panels and create cards keep the same 2rem silhouette as a hairline outline with no fill; menu rows are 1rem; the create mark is a 40px hairline circle; streak days are hairline circles (foreground edge for today) that hold a foreground dot at 60% of their width when studied; status dots are 6px circles; the navbar avatar is a 32px circle. In the notebook, the panes are 2rem glass panels; source rows, Studio actions, answers and the raised menu are 1rem `tile` glass; the composer is a 2rem sunk field with a 40px solid circle send button; citation chips are 0.375rem hairline tags.
 
 Icons are an authored set on a 24px grid with a single 1.75 stroke, round caps and joins, inheriting `currentColor`.
 
@@ -448,6 +450,17 @@ The demonstration frame: a 9:19.5 `surface` body with a hairline edge and 3rem r
 ### Answer Sheet and Source Check (signature)
 A glass bottom sheet inside the phone: grab handle, a mono counter ("Revisando fuente n de 5"), the question in muted, and the answer in title type. Each verified passage ends with a green check-circle glued to its last word. In the scroll story the sheet rises, the passages write in and the checks land one by one.
 
+### Notebook Workspace (signature)
+A notebook is one conversation over the student's own sources (`/rag?chat=<id>`); `/rag` is the shelf of notebooks (glass card links with a create card first; `?new=1` opens the source picker that creates one).
+- **Layout:** from lg, three glass panes in a four-column grid at `h-workspace` (viewport minus the navbar and the column's padding): Fuentes (1 column), the conversation (2 columns, its own scroll) and Studio (1 column), over one section glow. Below lg, a glass pill of three tabs (WAI-ARIA tabs: roving tabindex, left and right arrows) shows one pane at a time, the conversation first.
+- **Header:** a muted "← Cuadernos" link, the title as an h1 that turns into a field on click (Enter or blur saves, Escape cancels), the "⋯" raised menu (Renombrar, Borrar cuaderno) and the meta line "Chat privado · N fuentes", plus the mono chip "Gemini · N s" after an answer.
+- **Fuentes:** "N de 10" in mono; an outline "Agregar fuentes"; each source a tile with its file tag, a title on up to two lines, the status label and a remove button. The picker is a dialog listing the library as checkboxes plus an upload button; it counts "N de M".
+- **Conversation:** a polite log. The student's turn is a right-aligned tile; an answer is a full-width inner tile with the markdown answer, then "Fuentes citadas" (each row a disclosure with the cited fragment and a green check, the only green in the screen) or, for an answer without `[n]`, "Fuentes consultadas" without green. A pending turn shows "Buscando en tus fuentes…" with a pulsing status dot.
+- **Citation chip:** each `[n]` in an answer is an inline mono chip (hairline, 0.375rem) that opens, rings and focuses its row in the list.
+- **Composer:** a sunk field (ground at 50%, hairline, 2rem radius) whose textarea grows with its content up to 10rem; the focus outline sits on the whole frame (`field-frame`), not on the textarea. Enter sends, Shift+Enter breaks the line; a mono "N fuentes" and the solid send circle on the right. While no source is ready it is disabled with the reason below it.
+- **Studio:** three inner tiles (Resumen, Flashcards, Examen), each a button with a one-line description that becomes "Generando…" with a pulsing dot while it runs; one runs at a time. Resumen asks in the conversation; the others create a deck or an exam tied to the notebook. "Generados" lists them newest first ("Mazo: …" with its card count, "Examen: …") with the time in mono; each opens `/flashcards?deck=<id>` or `?exam=<id>`.
+- **States:** a three-pane skeleton while loading; a two-tone headline with "Ver mis cuadernos" when the notebook does not exist or is not the student's; the form alert for any failure, inside the pane where it happened.
+
 ### Motion
 - **Rise:** entry from 14% below with a 6px blur, 1100ms on `cubic-bezier(0.16, 1, 0.3, 1)`.
 - **Scroll scenes:** a scene publishes `--scene-progress` (0-1) via `animation-timeline: view()` with a script fallback; each part maps its own slice to effects (sheet rise, write, fade, check, fill, draw, flip, counter). Pinned scenes run only from `lg`; cover scenes on every size.
@@ -472,6 +485,9 @@ A glass bottom sheet inside the phone: grab handle, a mono counter ("Revisando f
 - **Do** put a card's facts at its foot in mono and its instructions at its foot in body small.
 - **Do** give each row of cards one band of light behind exactly the columns its cards fill.
 - **Do** render header panels beside the pill, never inside it.
+- **Do** open a menu inside a pane as a raised panel, never as a second blur.
+- **Do** keep the heading outline unbroken (h1 notebook, h2 panes, h3 inside); add a visually hidden heading where a pane has no visible one.
+- **Do** keep functional text at 11px or more (`text-2xs` is the floor).
 
 ### Don't:
 - **Don't** use the green for anything other than a verified source.

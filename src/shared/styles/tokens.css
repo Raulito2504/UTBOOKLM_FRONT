@@ -60,6 +60,16 @@
   outline-offset: 3px;
 }
 
+/* A field whose text control sits inside a larger frame (the question composer): the frame takes the outline. */
+[data-world="glass"] .field-frame:has(textarea:focus-visible) {
+  outline: 2px solid var(--foreground);
+  outline-offset: 3px;
+}
+
+[data-world="glass"] .field-frame textarea:focus-visible {
+  outline: none;
+}
+
 /* Disclosure summaries draw their own icon; hide the browser's marker (Safari still uses this pseudo). */
 [data-world="glass"] summary::-webkit-details-marker {
   display: none;

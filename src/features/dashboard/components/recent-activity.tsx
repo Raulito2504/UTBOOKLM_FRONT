@@ -1,7 +1,7 @@
 import { GlassCardLink } from "@/src/shared/ui/glass-card-link";
 import type { RecentActivity } from "@/src/features/dashboard/types";
-import { formatWhen } from "@/src/features/dashboard/format-date";
-import { CardFacts } from "./dashboard-cards";
+import { formatWhen } from "@/src/shared/utils/format-date";
+import { CardFacts } from "@/src/shared/ui/card-parts";
 import { DashboardSection } from "./dashboard-section";
 
 /**

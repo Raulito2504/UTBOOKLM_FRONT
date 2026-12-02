@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { PlusIcon } from "@/src/shared/ui/icons";
+import { PlusIcon } from "./icons";
 
 /** The mono facts line at the foot of a card (counts, dates, statuses), pushed to the bottom edge. */
 export function CardFacts({ children }: { children: ReactNode }) {

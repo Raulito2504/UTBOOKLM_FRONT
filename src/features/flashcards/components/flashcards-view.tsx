@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type SubmitEvent } from "react";
 import { PageHeader } from "@/src/shared/ui/page-header";
 import { Badge } from "@/src/shared/ui/badge";
 import { Button } from "@/src/shared/ui/button";
@@ -26,8 +26,15 @@ const typeLabels: Record<FlashcardType, string> = {
   application: "Aplicación",
 };
 
-export function FlashcardsView() {
-  const [tab, setTab] = useState<Tab>("flashcards");
+interface FlashcardsViewProps {
+  /** Start reviewing only this deck's cards. */
+  focusDeckId: string | null;
+  /** Open the exams tab with this exam highlighted. */
+  focusExamId: string | null;
+}
+
+export function FlashcardsView({ focusDeckId, focusExamId }: FlashcardsViewProps) {
+  const [tab, setTab] = useState<Tab>(focusExamId ? "exams" : "flashcards");
   const [flashcards, setFlashcards] = useState<Flashcard[]>([]);
   const [exams, setExams] = useState<ExamSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -40,7 +47,8 @@ export function FlashcardsView() {
 
   const [reviewIndex, setReviewIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
-  const [reviewMode, setReviewMode] = useState(false);
+  const [reviewMode, setReviewMode] = useState(focusDeckId !== null);
+  const [reviewDeckId, setReviewDeckId] = useState<string | null>(focusDeckId);
   const [docOptions, setDocOptions] = useState<{ id: string; title: string }[]>([]);
 
   const loadData = useCallback(async () => {
@@ -70,7 +78,11 @@ export function FlashcardsView() {
     return () => window.clearTimeout(timer);
   }, [loadData]);
 
-  async function handleGenerate(e: FormEvent) {
+  useEffect(() => {
+    if (!loading && focusExamId) document.getElementById(examElementId(focusExamId))?.scrollIntoView({ block: "center" });
+  }, [loading, focusExamId]);
+
+  async function handleGenerate(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!selectedDoc) return;
 
@@ -88,12 +100,12 @@ export function FlashcardsView() {
   }
 
   async function handleReview(result: "correct" | "incorrect" | "skip") {
-    const card = flashcards[reviewIndex];
+    const card = reviewCards[reviewIndex];
     if (!card) return;
 
     await reviewFlashcard(card.id, result);
     setFlipped(false);
-    if (reviewIndex < flashcards.length - 1) {
+    if (reviewIndex < reviewCards.length - 1) {
       setReviewIndex((i) => i + 1);
     } else {
       setReviewMode(false);
@@ -112,7 +124,8 @@ export function FlashcardsView() {
     }
   }
 
-  const currentCard = flashcards[reviewIndex];
+  const reviewCards = reviewDeckId ? flashcards.filter((card) => card.deck_id === reviewDeckId) : flashcards;
+  const currentCard = reviewCards[reviewIndex];
 
   if (loading) {
     return <div className="animate-pulse h-96 rounded-xl bg-slate-200" />;
@@ -125,7 +138,7 @@ export function FlashcardsView() {
         description="Genera tarjetas de repaso y exámenes de práctica a partir de tus documentos con IA."
         action={
           tab === "flashcards" && flashcards.length > 0 ? (
-            <Button onClick={() => { setReviewMode(true); setReviewIndex(0); setFlipped(false); }}>
+            <Button onClick={() => { setReviewDeckId(null); setReviewMode(true); setReviewIndex(0); setFlipped(false); }}>
               Iniciar repaso
             </Button>
           ) : tab === "exams" ? (
@@ -157,7 +170,7 @@ export function FlashcardsView() {
         <section className="mx-auto max-w-lg">
           <div className="mb-4 flex items-center justify-between text-sm text-muted">
             <span>
-              Tarjeta {reviewIndex + 1} de {flashcards.length}
+              Tarjeta {reviewIndex + 1} de {reviewCards.length}
             </span>
             <button
               type="button"
@@ -300,7 +313,8 @@ export function FlashcardsView() {
             exams.map((exam) => (
               <article
                 key={exam.id}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-5 shadow-sm"
+                id={examElementId(exam.id)}
+                className={`flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-5 shadow-sm ${exam.id === focusExamId ? "ring-2 ring-primary" : ""}`}
               >
                 <div>
                   <h3 className="font-semibold text-foreground">{exam.title}</h3>
@@ -319,6 +333,10 @@ export function FlashcardsView() {
       )}
     </div>
   );
+}
+
+function examElementId(examId: string): string {
+  return `exam-${examId}`;
 }
 
 function formatDate(iso: string): string {

@@ -1,4 +1,4 @@
-import type { RagQuery, RagQueryRequest } from "@/src/features/rag/types";
+import type { RagQuery } from "@/src/features/rag/types";
 
 export const mockRagHistory: RagQuery[] = [
   {
@@ -42,29 +42,6 @@ export const mockRagHistory: RagQuery[] = [
   },
 ];
 
-let historyStore = [...mockRagHistory];
-
 export function getMockRagHistory(): RagQuery[] {
-  return [...historyStore];
-}
-
-export function mockRagQuery(request: RagQueryRequest): RagQuery {
-  const query: RagQuery = {
-    id: `rag_${Date.now()}`,
-    question: request.question,
-    answer:
-      "Esta es una respuesta simulada del motor RAG. Cuando el backend esté disponible, recibirás una respuesta generada con citas exactas a los fragmentos de tus documentos indexados en ChromaDB.",
-    sources: [
-      {
-        chunk_id: "chk_mock",
-        document_title: "Documento seleccionado",
-        page: 1,
-        excerpt: "Fragmento de ejemplo del documento consultado...",
-      },
-    ],
-    doc_ids: request.doc_ids,
-    created_at: new Date().toISOString(),
-  };
-  historyStore = [query, ...historyStore];
-  return query;
+  return [...mockRagHistory];
 }
