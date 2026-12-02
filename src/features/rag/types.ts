@@ -23,3 +23,11 @@ export interface RagHistoryResponse {
   items: RagQuery[];
   total: number;
 }
+
+/** A conversation as listed by `GET /rag/chats` (newest activity first); its title is the first question. */
+export interface ChatSummary {
+  id: string;
+  title: string;
+  document_ids: string[];
+  updated_at: string;
+}

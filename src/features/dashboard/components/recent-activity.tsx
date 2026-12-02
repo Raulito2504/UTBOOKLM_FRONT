@@ -1,108 +1,39 @@
-import Link from "next/link";
+import { GlassCardLink } from "@/src/shared/ui/glass-card-link";
 import type { RecentActivity } from "@/src/features/dashboard/types";
+import { formatWhen } from "@/src/features/dashboard/format-date";
+import { CardFacts } from "./dashboard-cards";
+import { DashboardSection } from "./dashboard-section";
 
-interface RecentActivityListProps {
-  activities: RecentActivity[];
-}
-
-const activityIcons: Record<RecentActivity["type"], string> = {
-  rag_query: "◉",
-  flashcard_review: "▢",
-  exam: "✓",
-  document_upload: "▤",
-};
-
-const activityLabels: Record<RecentActivity["type"], string> = {
-  rag_query: "Consulta RAG",
-  flashcard_review: "Flashcards",
-  exam: "Examen",
-  document_upload: "Documento",
-};
-
-export function RecentActivityList({ activities }: RecentActivityListProps) {
+/**
+ * The latest study activity, already summed up and capped by `summarizeRecentActivity`: one card each, linking
+ * to the screen where that activity continues.
+ */
+export function RecentActivitySection({ activities }: { activities: RecentActivity[] }) {
   return (
-    <section className="rounded-xl border border-border bg-card p-6 shadow-sm">
-      <h2 className="mb-4 text-base font-semibold text-foreground">
-        Actividad reciente
-      </h2>
-
-      <ul className="space-y-3">
-        {activities.map((activity) => (
-          <li
-            key={activity.id}
-            className="flex items-start gap-3 rounded-lg border border-border/60 px-3 py-2.5"
-          >
-            <span
-              className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary-light text-xs text-primary"
-              aria-hidden
-            >
-              {activityIcons[activity.type]}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-foreground">
-                {activity.title}
-              </p>
-              <p className="text-xs text-muted">
-                {activityLabels[activity.type]} ·{" "}
-                {formatTimestamp(activity.timestamp)}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-interface QuickActionsProps {
-  className?: string;
-}
-
-const actions = [
-  { label: "Subir documento", href: "/documents", description: "PDF o PPTX" },
-  { label: "Hacer una pregunta", href: "/rag", description: "Motor RAG" },
-  { label: "Repasar flashcards", href: "/flashcards", description: "Generadas por IA" },
-  { label: "Unirse a una sala", href: "/rooms", description: "Estudio colaborativo" },
-];
-
-export function QuickActions({ className = "" }: QuickActionsProps) {
-  return (
-    <section
-      className={`rounded-xl border border-border bg-card p-6 shadow-sm ${className}`}
+    <DashboardSection
+      id="recent-activity"
+      title="Actividad reciente"
+      cardCount={activities.length}
+      columns={3}
+      emptyMessage="Aún no hay actividad. Lo que estudies aparecerá aquí."
     >
-      <h2 className="mb-4 text-base font-semibold text-foreground">
-        Acciones rápidas
-      </h2>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {actions.map((action) => (
-          <Link
-            key={action.href}
-            href={action.href}
-            className="rounded-lg border border-border px-4 py-3 transition-colors hover:border-primary/30 hover:bg-primary-light/40"
-          >
-            <p className="text-sm font-semibold text-foreground">
-              {action.label}
-            </p>
-            <p className="text-xs text-muted">{action.description}</p>
-          </Link>
-        ))}
-      </div>
-    </section>
+      {activities.map((activity) => (
+        <ActivityCard key={activity.id} activity={activity} />
+      ))}
+    </DashboardSection>
   );
 }
 
-function formatTimestamp(isoDate: string): string {
-  const date = new Date(isoDate);
-  const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-
-  if (diffHours < 1) return "hace unos minutos";
-  if (diffHours < 24) return `hace ${diffHours} h`;
-  if (diffHours < 48) return "ayer";
-
-  return date.toLocaleDateString("es-MX", {
-    day: "numeric",
-    month: "short",
-  });
+function ActivityCard({ activity }: { activity: RecentActivity }) {
+  return (
+    <li className="flex">
+      <GlassCardLink href={activity.href} className="w-full">
+        <p className="text-lg font-medium leading-snug tracking-tight">{activity.title}</p>
+        <CardFacts>
+          {activity.detail && `${activity.detail} · `}
+          <time dateTime={activity.timestamp}>{formatWhen(activity.timestamp)}</time>
+        </CardFacts>
+      </GlassCardLink>
+    </li>
+  );
 }

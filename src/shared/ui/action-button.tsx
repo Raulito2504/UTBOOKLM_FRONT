@@ -1,7 +1,8 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import { actionClassName, type ActionSize, type ActionVariant } from "./action-styles";
 
-interface ActionButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+/** `ComponentProps<"button">` includes `ref`, a plain prop since React 19. */
+interface ActionButtonProps extends ComponentProps<"button"> {
   variant?: ActionVariant;
   size?: ActionSize;
 }

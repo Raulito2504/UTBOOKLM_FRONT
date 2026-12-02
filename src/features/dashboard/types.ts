@@ -1,43 +1,72 @@
-import type { StreakCalendar, StreakSummary } from "@/src/features/streaks/types";
+import type { StreakSummary } from "@/src/features/streaks/types";
 import type { UserProfile } from "./user-profile";
 
-export interface UsageMetrics {
-  documents_uploaded: number;
-  rag_queries: number;
-  flashcards_reviewed: number;
-  study_minutes_this_week: number;
-  exams_completed: number;
-}
-
-export interface MasteredTopic {
+/** One study activity as the back records it (`GET /dashboard/activity`), newest first. */
+export interface ActivityRecord {
   id: string;
-  name: string;
-  document_title: string;
-  mastery_percent: number;
-  last_studied_at: string;
+  activity_type: string;
+  activity_date: string;
+  metadata_json: Record<string, unknown> | null;
 }
 
-export interface ExamPerformance {
-  average_score: number;
-  best_score: number;
-  total_attempts: number;
-  recent_scores: number[];
-  trend: "up" | "down" | "stable";
-}
-
+/** A line of the recent-activity list: repeated activities of one kind on one day are summed up. */
 export interface RecentActivity {
   id: string;
-  type: "rag_query" | "flashcard_review" | "exam" | "document_upload";
   title: string;
+  /** A fact about a single activity (cards generated, sources cited, score); none for a group. */
+  detail: string | null;
+  href: string;
   timestamp: string;
+}
+
+/** One day of the current week, oldest first, today last. */
+export interface StudyDay {
+  date: string;
+  weekday: string;
+  isStudied: boolean;
+  isToday: boolean;
+}
+
+/** The organization's library as `GET /dashboard/metrics` counts it. */
+export interface LibrarySummary {
+  total: number;
+  ready: number;
+  processing: number;
+  failed: number;
+}
+
+/** Flashcards and practice exams as `GET /dashboard/metrics` counts them. */
+export interface PracticeSummary {
+  decks: number;
+  cards: number;
+  reviewed: number;
+  exams: number;
+  attempts: number;
+  /** 0-100; null until the student submits an attempt. */
+  average_score: number | null;
+}
+
+/** A library document as a chat card names it among its sources. */
+export interface ChatSource {
+  id: string;
+  title: string;
+  file_type: string;
+}
+
+/** A conversation to resume, with the documents it asks about (those still in the library). */
+export interface ResumableChat {
+  id: string;
+  title: string;
+  updated_at: string;
+  sources: ChatSource[];
 }
 
 export interface DashboardData {
   user: UserProfile;
   streak: StreakSummary;
-  calendar: StreakCalendar;
-  usage: UsageMetrics;
-  mastered_topics: MasteredTopic[];
-  exam_performance: ExamPerformance;
+  week: StudyDay[];
+  library: LibrarySummary;
+  practice: PracticeSummary;
+  recent_chats: ResumableChat[];
   recent_activity: RecentActivity[];
 }

@@ -6,6 +6,7 @@ import {
 } from "./mock";
 import { delay } from "@/src/shared/utils/delay";
 import type {
+  ChatSummary,
   RagHistoryResponse,
   RagQuery,
   RagQueryRequest,
@@ -16,6 +17,7 @@ interface ApiChat {
   title: string;
   document_ids: string[];
   created_at: string;
+  updated_at: string;
 }
 
 interface ApiMessage {
@@ -74,6 +76,26 @@ export async function submitRagQuery(
     body: JSON.stringify({ content: request.question }),
   });
   return toRagQuery(chat, response);
+}
+
+/** GET /api/v1/rag/chats: the student's conversations, newest activity first, without their messages. */
+export async function listChats(): Promise<ChatSummary[]> {
+  if (USE_MOCK_DATA) {
+    await delay(200);
+    return getMockRagHistory().map((item) => ({
+      id: item.id,
+      title: item.question,
+      document_ids: item.doc_ids,
+      updated_at: item.created_at,
+    }));
+  }
+  const chats = await apiClient<ApiChat[]>("/rag/chats");
+  return chats.map((chat) => ({
+    id: chat.id,
+    title: chat.title,
+    document_ids: chat.document_ids,
+    updated_at: chat.updated_at,
+  }));
 }
 
 /** GET /api/v1/rag/history */
