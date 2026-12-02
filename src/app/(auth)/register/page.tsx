@@ -11,8 +11,9 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
 
   return (
     <AuthShell
-      title="Crea tu cuenta"
-      subtitle="Regístrate para subir material académico y aprovechar el motor RAG de UTBookLM."
+      title="Crea tu cuenta."
+      turn="Empieza con tus apuntes."
+      switchTo={{ href: "/login", label: "Iniciar sesión" }}
     >
       <RegisterForm key={invitationToken} invitationToken={invitationToken} />
     </AuthShell>

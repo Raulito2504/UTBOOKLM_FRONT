@@ -3,7 +3,7 @@ import { Avatar } from "@/src/shared/ui/avatar";
 import { Glass } from "@/src/shared/ui/glass";
 import { ScrollScene } from "@/src/shared/ui/scroll-scene";
 import { demoRoom, type RoomMemberDemo } from "../demo-content";
-import { SectionGlow } from "./atmosphere";
+import { SectionGlow } from "@/src/shared/ui/section-glow";
 import { WhiteboardSketch } from "./whiteboard-sketch";
 
 export function RoomsSection() {

@@ -7,11 +7,11 @@ import { SiteHeader } from "@/src/features/landing/components/site-header";
 import { StreakSection } from "@/src/features/landing/components/streak-section";
 import { StudyToolsSection } from "@/src/features/landing/components/study-tools-section";
 import { TrustSection } from "@/src/features/landing/components/trust-section";
+import { GlassWorld } from "@/src/shared/layout/glass-world";
 
 export default function LandingPage() {
   return (
-    <div data-world="glass" className="isolate min-h-svh overflow-x-clip">
-      <div aria-hidden="true" className="world-grid pointer-events-none fixed inset-0 -z-10" />
+    <GlassWorld>
       <SiteHeader />
       <main>
         <ProductStory />
@@ -23,6 +23,6 @@ export default function LandingPage() {
         <ClosingSection />
       </main>
       <SiteFooter />
-    </div>
+    </GlassWorld>
   );
 }

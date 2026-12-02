@@ -1,0 +1,17 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { Glass } from "@/src/shared/ui/glass";
+
+/** The floating glass pill header: the wordmark back to `/`, and the screen's own actions on the right. */
+export function GlassHeader({ children }: { children: ReactNode }) {
+  return (
+    <div className="fixed inset-x-0 top-0 z-20 mx-auto max-w-6xl px-4 pt-4 sm:px-6">
+      <Glass as="header" shape="pill" className="flex items-center justify-between gap-2 py-2 pl-4 pr-2 sm:pl-5">
+        <Link href="/" className="whitespace-nowrap font-display text-base font-semibold tracking-tight">
+          UTBookLM
+        </Link>
+        {children}
+      </Glass>
+    </div>
+  );
+}

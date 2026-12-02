@@ -9,7 +9,7 @@ import {
   demoSummary,
 } from "../demo-content";
 import { examChoiceSlice, flashcardFlipSlice } from "../story-timing";
-import { SectionGlow } from "./atmosphere";
+import { SectionGlow } from "@/src/shared/ui/section-glow";
 
 /** A bento of the other study tools, each tile a working piece of the app with demo content. */
 export function StudyToolsSection() {
