@@ -20,6 +20,9 @@
   /* "Verified source" only: never decoration, never a button. */
   --accent: oklch(0.8 0.17 152);
 
+  /* Errors only (failed submit, invalid input): never decoration, never a state other than "something went wrong". */
+  --error: oklch(0.7 0.16 25);
+
   /* Atmosphere behind the glass: silver light, not interface colour. */
   --halo: oklch(0.88 0.008 250);
   --halo-deep: oklch(0.6 0.012 250);
