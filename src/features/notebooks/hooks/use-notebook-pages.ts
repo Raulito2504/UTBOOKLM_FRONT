@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { listNotebooks } from "@/src/features/notebooks/api/service";
 import type { NotebookCard } from "@/src/features/notebooks/types";
 
-/** Six rows of four cards on desktop. */
+/** Fills whole rows at the usual column counts (2, 3, 4, 6 or 8 per row). */
 export const NOTEBOOKS_PAGE_SIZE = 24;
 
 type NotebookPagesPhase = "loading" | "failed" | "ready" | "loading-more";
@@ -17,6 +17,10 @@ interface NotebookPagesState {
 
 interface NotebookPages extends NotebookPagesState {
   loadMore: () => Promise<void>;
+  /** Swaps in a notebook the student changed (renamed) from its card. */
+  replaceNotebook: (changed: NotebookCard) => void;
+  /** Drops a notebook the student deleted from its card. */
+  removeNotebook: (notebookId: string) => void;
 }
 
 /** The student's notebooks, newest first, one page at a time. */
@@ -49,7 +53,16 @@ export function useNotebookPages(): NotebookPages {
     }
   }
 
-  return { ...state, loadMore };
+  function replaceNotebook(changed: NotebookCard) {
+    setState((current) => ({ ...current, notebooks: current.notebooks.map((notebook) => (notebook.id === changed.id ? changed : notebook)) }));
+  }
+
+  /** The next page's offset is the loaded count, so dropping one here keeps "Cargar más" from skipping a notebook. */
+  function removeNotebook(notebookId: string) {
+    setState((current) => ({ ...current, notebooks: current.notebooks.filter((notebook) => notebook.id !== notebookId) }));
+  }
+
+  return { ...state, loadMore, replaceNotebook, removeNotebook };
 }
 
 function withPage(loaded: NotebookCard[], page: NotebookCard[]): NotebookPagesState {

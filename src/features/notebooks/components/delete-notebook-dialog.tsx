@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { deleteNotebook } from "@/src/features/notebooks/api/service";
 import type { ChatNotebook } from "@/src/features/notebooks/types";
@@ -11,25 +10,25 @@ import { DialogActions, GlassDialog } from "@/src/shared/ui/glass-dialog";
 type DeletePhase = "idle" | "deleting" | "failed";
 
 interface DeleteNotebookDialogProps {
-  notebook: ChatNotebook;
+  notebook: Pick<ChatNotebook, "id" | "title">;
   isOpen: boolean;
   onClose: () => void;
+  /** What follows a delete: the workspace leaves for the home, the home drops the card. */
+  onDeleted: () => void;
 }
 
 /**
- * Confirms deleting a notebook, then goes back to the notebooks home. Generated decks and exams survive (the back
- * sets their `notebook_id` to NULL).
+ * Confirms deleting a notebook. Generated decks and exams survive (the back sets their `notebook_id` to NULL).
  */
-export function DeleteNotebookDialog({ notebook, isOpen, onClose }: DeleteNotebookDialogProps) {
-  const router = useRouter();
+export function DeleteNotebookDialog({ notebook, isOpen, onClose, onDeleted }: DeleteNotebookDialogProps) {
   const [phase, setPhase] = useState<DeletePhase>("idle");
   const isDeleting = phase === "deleting";
 
-  async function deleteAndLeave() {
+  async function deleteForGood() {
     setPhase("deleting");
     try {
       await deleteNotebook(notebook.id);
-      router.replace("/rag");
+      onDeleted();
     } catch {
       setPhase("failed");
     }
@@ -55,7 +54,7 @@ export function DeleteNotebookDialog({ notebook, isOpen, onClose }: DeleteNotebo
         <ActionButton type="submit" variant="outline" disabled={isDeleting}>
           Cancelar
         </ActionButton>
-        <ActionButton disabled={isDeleting} onClick={() => void deleteAndLeave()}>
+        <ActionButton disabled={isDeleting} onClick={() => void deleteForGood()}>
           {isDeleting ? "Borrando…" : "Borrar cuaderno"}
         </ActionButton>
       </DialogActions>
