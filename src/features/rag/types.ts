@@ -28,6 +28,6 @@ export interface RagHistoryResponse {
 export interface ChatSummary {
   id: string;
   title: string;
-  document_count: number;
+  document_ids: string[];
   updated_at: string;
 }

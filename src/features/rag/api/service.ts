@@ -85,7 +85,7 @@ export async function listChats(): Promise<ChatSummary[]> {
     return getMockRagHistory().map((item) => ({
       id: item.id,
       title: item.question,
-      document_count: item.doc_ids.length,
+      document_ids: item.doc_ids,
       updated_at: item.created_at,
     }));
   }
@@ -93,7 +93,7 @@ export async function listChats(): Promise<ChatSummary[]> {
   return chats.map((chat) => ({
     id: chat.id,
     title: chat.title,
-    document_count: chat.document_ids.length,
+    document_ids: chat.document_ids,
     updated_at: chat.updated_at,
   }));
 }

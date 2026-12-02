@@ -8,7 +8,6 @@ import { Glass } from "@/src/shared/ui/glass";
 import { ContinueSection } from "./continue-section";
 import { DashboardHeader } from "./dashboard-header";
 import { RecentActivitySection } from "./recent-activity";
-import { RecentDocumentsSection } from "./recent-documents-section";
 import { StudyStateSection } from "./study-state-section";
 
 /** The first screen after login: what to resume, where the study stands, and what happened lately. */
@@ -24,7 +23,6 @@ export function DashboardView() {
       <div className="mt-14">
         <ContinueSection chats={data.recent_chats} />
         <StudyStateSection streak={data.streak} week={data.week} library={data.library} practice={data.practice} />
-        <RecentDocumentsSection documents={data.recent_documents} />
         <RecentActivitySection activities={data.recent_activity} />
       </div>
     </div>

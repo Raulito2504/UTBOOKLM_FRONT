@@ -1,5 +1,3 @@
-import type { DocumentStatus } from "@/src/features/documents/types";
-import type { ChatSummary } from "@/src/features/rag/types";
 import type { StreakSummary } from "@/src/features/streaks/types";
 import type { UserProfile } from "./user-profile";
 
@@ -48,13 +46,19 @@ export interface PracticeSummary {
   average_score: number | null;
 }
 
-export interface RecentDocument {
+/** A library document as a chat card names it among its sources. */
+export interface ChatSource {
   id: string;
   title: string;
   file_type: string;
-  status: DocumentStatus;
-  page_count: number | null;
-  created_at: string;
+}
+
+/** A conversation to resume, with the documents it asks about (those still in the library). */
+export interface ResumableChat {
+  id: string;
+  title: string;
+  updated_at: string;
+  sources: ChatSource[];
 }
 
 export interface DashboardData {
@@ -63,7 +67,6 @@ export interface DashboardData {
   week: StudyDay[];
   library: LibrarySummary;
   practice: PracticeSummary;
-  recent_chats: ChatSummary[];
-  recent_documents: RecentDocument[];
+  recent_chats: ResumableChat[];
   recent_activity: RecentActivity[];
 }

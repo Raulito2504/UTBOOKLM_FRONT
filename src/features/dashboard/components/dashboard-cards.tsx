@@ -42,10 +42,11 @@ export function CreateCard({ href, title, hint, itemsBefore }: CreateCardProps) 
 }
 
 /**
- * One column below `sm` (never a free slot), two from `sm` (free when the count is odd), four from `lg` (rows
- * with a create card always have room there). With no items the card is the first-use state: always shown.
+ * The grid has one column below `sm`, two from `sm` and four from `lg`; the card shows only at the widths where
+ * the cards before it leave the last row open. With no items it is the first-use state: always shown.
  */
 function freeSlotVisibility(itemsBefore: number): string {
   if (itemsBefore === 0) return "flex";
-  return itemsBefore % 2 === 1 ? "hidden sm:flex" : "hidden lg:flex";
+  if (itemsBefore % 2 === 1) return "hidden sm:flex";
+  return itemsBefore % 4 === 0 ? "hidden" : "hidden lg:flex";
 }

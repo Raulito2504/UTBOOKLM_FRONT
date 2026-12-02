@@ -417,17 +417,17 @@ For a form split into short steps inside one pane.
 ### Glass Card Link
 Everything the student can open on an app screen: one glass card that is one link.
 - Glass panel (2rem, hairline, highlight), 24px padding, a column stretched to the row's height.
-- Content: an optional top line (file tag and status label), the card title, then one foot line pushed to the bottom (24px clear above it): facts in the mono label, or a hint in body small; both muted.
+- Content: the card title, an optional sources list (a chat card names up to two documents, each a file tag and its title in muted body small, then "+N más" in the mono label), then one foot line pushed to the bottom (24px clear above it): facts in the mono label, or a hint in body small; both muted.
 - **Hover:** a 5% foreground layer on top fades in over 300ms. **Focus:** the world outline on the whole card.
-- Each card leads to where its thing continues: a conversation to its chat, a document to the library, the streak card to streaks, practice cards to flashcards, an activity card to the screen where that activity continues.
+- Each card leads to where its thing continues: a conversation to its chat, the streak card to streaks, practice cards to flashcards, an activity card to the screen where that activity continues.
 
 ### Create Card
-The action that closes a row ("Hacer una pregunta", "Subir documento").
+The action that closes a row ("Hacer una pregunta").
 - A hairline outline in the 2rem glass silhouette with no glass fill, so it reads as something to do rather than something saved; 24px padding. A 40px hairline circle holding the authored plus (20px), the title in card title type 20px below, a prose hint at the foot. Hover fills it with foreground at 5%.
-- It shows only in a free grid slot: always when it stands alone (the section's first-use state), from sm when an odd number of cards precede it, from lg otherwise. It never opens a new grid row.
+- It shows only in a free grid slot: always when it stands alone (the section's first-use state), from sm when an odd number of cards precede it, from lg when an even number that is not a multiple of four does, and never when the last row is full. It never opens a new grid row.
 
 ### File Tag and Status Label
-- **File-type tag:** Chalk White fill, Ink on White mono micro at 500, 0.375rem radius, 2px 6px padding ("PDF", "PPTX").
+- **File-type tag:** Chalk White fill, Ink on White mono micro at 500, 0.375rem radius, 2px 6px padding ("PDF", "PPTX"). On the dashboard it marks a chat's sources; documents appear there only inside the chat that asks about them.
 - **Status label:** a 6px dot and a mono label in muted ("Indexado", "Procesando", "Error"; in the library card, one line per non-zero count). The dot is foreground, pulses while processing, and is red only for a failure.
 
 ### Streak Week Row
@@ -440,7 +440,7 @@ Native `details` rows separated by hairlines: title-size question, a muted plus 
 Getting in is one calm glass pane over silver light: the header pill with the other auth action, the two-tone headline, one glass pane (max 28rem) at a fixed top offset so it grows downward, and the silver section glow centred behind it. Login is a single pane of fields; register splits its fields into steps inside the same pane.
 
 ### Dashboard (signature)
-A shelf of things to resume, not a report: the two-tone greeting with the solid "Hacer una pregunta" and the glass "Subir documento", then rows of glass card links, each with its band of light: "Continúa donde te quedaste" (up to four conversations), "Tu estudio" (streak, library, flashcards, practice exams), "Documentos recientes", "Actividad reciente" (three columns). Rows with room end in a create card. Loading shows a pulsing skeleton (hairline-filled pills for the greeting and a section title, four empty glass cards); a load failure shows the form alert.
+A shelf of things to resume, not a report: the two-tone greeting with the solid "Hacer una pregunta" and the glass "Subir documento", then rows of glass card links, each with its band of light: "Continúa donde te quedaste" (the lead row: up to eight conversations, two rows of four, each naming its sources), "Tu estudio" (streak, library, flashcards, practice exams), "Actividad reciente" (three columns). Rows with room end in a create card. Loading shows a pulsing skeleton (hairline-filled pills for the greeting and a section title, four empty glass cards); a load failure shows the form alert.
 
 ### Phone Mockup (signature)
 The demonstration frame: a 9:19.5 `surface` body with a hairline edge and 3rem radius, an 8px bezel, a 2.5rem screen on the ground colour with its own silver glow inside. It shows the product at work with synthetic demo content and is always captioned "Contenido de ejemplo". It is a demonstration, never a page layout.

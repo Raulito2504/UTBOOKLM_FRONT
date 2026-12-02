@@ -1,7 +1,7 @@
 import { getMockDocuments } from "@/src/features/documents/api/mock";
 import { getMockRagHistory } from "@/src/features/rag/api/mock";
 import { summarizeRecentActivity } from "@/src/features/dashboard/recent-activity";
-import { toRecentDocument } from "@/src/features/dashboard/recent-document";
+import { toResumableChats } from "@/src/features/dashboard/resumable-chats";
 import { studyWeek } from "@/src/features/dashboard/study-week";
 import type { ActivityRecord, DashboardData } from "@/src/features/dashboard/types";
 import type { StreakCalendar, StreakSummary } from "@/src/features/streaks/types";
@@ -67,13 +67,10 @@ export const mockDashboardData: DashboardData = {
   week: studyWeek(mockActivity, new Date("2026-06-29T12:00:00")),
   library: { total: 8, ready: 6, processing: 1, failed: 1 },
   practice: { decks: 5, cards: 120, reviewed: 156, exams: 3, attempts: 5, average_score: 82 },
-  recent_chats: getMockRagHistory().map((item) => ({
-    id: item.id,
-    title: item.question,
-    document_count: item.doc_ids.length,
-    updated_at: item.created_at,
-  })),
-  recent_documents: getMockDocuments().slice(0, 4).map(toRecentDocument),
+  recent_chats: toResumableChats(
+    getMockRagHistory().map((item) => ({ id: item.id, title: item.question, document_ids: item.doc_ids, updated_at: item.created_at })),
+    getMockDocuments(),
+  ),
   recent_activity: summarizeRecentActivity(mockActivity),
 };
 
