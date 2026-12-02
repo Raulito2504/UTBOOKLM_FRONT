@@ -1,29 +1,29 @@
+import { ActionLink } from "@/src/shared/ui/action-link";
 import type { UserProfile } from "@/src/features/dashboard/user-profile";
 
-interface DashboardHeaderProps {
-  user: UserProfile;
-}
-
-function getGreeting(): string {
+function greetingForNow(): string {
   const hour = new Date().getHours();
   if (hour < 12) return "Buenos días";
   if (hour < 19) return "Buenas tardes";
   return "Buenas noches";
 }
 
-export function DashboardHeader({ user }: DashboardHeaderProps) {
+/** Two-tone greeting, and the two ways to start something new: ask, or add a document. */
+export function DashboardHeader({ user }: { user: UserProfile }) {
   const firstName = user.name.split(" ")[0];
 
   return (
-    <header className="mb-8">
-      <p className="text-sm font-medium text-primary">{getGreeting()}</p>
-      <h1 className="mt-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-        {firstName}, aquí está tu progreso
+    <header className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+      <h1 className="max-w-2xl font-display text-4xl font-medium leading-display tracking-display text-balance sm:text-5xl">
+        {greetingForNow()}, {firstName}.
+        <span className="block text-muted">Sigue donde te quedaste.</span>
       </h1>
-      <p className="mt-2 max-w-2xl text-sm text-muted">
-        Resumen de tu actividad de estudio: racha activa, temas dominados,
-        métricas de uso y rendimiento en exámenes.
-      </p>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <ActionLink href="/rag">Hacer una pregunta</ActionLink>
+        <ActionLink href="/documents" variant="glass">
+          Subir documento
+        </ActionLink>
+      </div>
     </header>
   );
 }

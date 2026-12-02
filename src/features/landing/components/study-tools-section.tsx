@@ -10,6 +10,7 @@ import {
 } from "../demo-content";
 import { examChoiceSlice, flashcardFlipSlice } from "../story-timing";
 import { SectionGlow } from "@/src/shared/ui/section-glow";
+import { FileTypeTag } from "@/src/shared/ui/file-type-tag";
 
 /** A bento of the other study tools, each tile a working piece of the app with demo content. */
 export function StudyToolsSection() {
@@ -139,9 +140,7 @@ function LibraryTile() {
       <ul className="flex flex-col gap-3">
         {demoLibrary.map((document) => (
           <li key={document.title} className="flex items-center gap-3 text-sm">
-            <span className="rounded-md bg-foreground px-1.5 py-0.5 font-data text-2xs font-medium text-on-solid">
-              {document.fileType}
-            </span>
+            <FileTypeTag type={document.fileType} />
             <span className="min-w-0 flex-1 truncate">{document.title}</span>
             <StatusBadge status={document.status} />
           </li>

@@ -1,108 +1,77 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ActivityCalendar } from "./activity-calendar";
-import { DashboardHeader } from "./dashboard-header";
-import { ExamPerformanceCard } from "./exam-performance";
-import { MasteredTopics } from "./mastered-topics";
-import {
-  QuickActions,
-  RecentActivityList,
-} from "./recent-activity";
-import { StreakCard } from "./streak-card";
-import { UsageMetricsGrid } from "./usage-metrics";
 import { getDashboardData } from "@/src/features/dashboard/api/service";
 import type { DashboardData } from "@/src/features/dashboard/types";
+import { FormAlert } from "@/src/shared/ui/form-alert";
+import { Glass } from "@/src/shared/ui/glass";
+import { ContinueSection } from "./continue-section";
+import { DashboardHeader } from "./dashboard-header";
+import { RecentActivitySection } from "./recent-activity";
+import { RecentDocumentsSection } from "./recent-documents-section";
+import { StudyStateSection } from "./study-state-section";
 
+/** The first screen after login: what to resume, where the study stands, and what happened lately. */
 export function DashboardView() {
-  const [data, setData] = useState<DashboardData | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { data, error, isLoading } = useDashboardData();
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      try {
-        const dashboard = await getDashboardData();
-        if (!cancelled) {
-          setData(dashboard);
-          setError(null);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "No se pudo cargar el dashboard",
-          );
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  if (loading) {
-    return <DashboardSkeleton />;
-  }
-
-  if (error || !data) {
-    return (
-      <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
-        {error ?? "Error desconocido al cargar el panel."}
-      </div>
-    );
-  }
+  if (isLoading) return <DashboardSkeleton />;
+  if (error || !data) return <FormAlert>{error ?? "No se pudo cargar tu panel. Recarga la página."}</FormAlert>;
 
   return (
     <div>
       <DashboardHeader user={data.user} />
-
-      <div className="grid gap-6 xl:grid-cols-3">
-        <div className="space-y-6 xl:col-span-2">
-          <StreakCard streak={data.streak} />
-          <UsageMetricsGrid usage={data.usage} />
-          <ActivityCalendar calendar={data.calendar} />
-        </div>
-
-        <div className="space-y-6">
-          <QuickActions />
-          <MasteredTopics topics={data.mastered_topics} />
-          <ExamPerformanceCard performance={data.exam_performance} />
-          <RecentActivityList activities={data.recent_activity} />
-        </div>
+      <div className="mt-14">
+        <ContinueSection chats={data.recent_chats} />
+        <StudyStateSection streak={data.streak} week={data.week} library={data.library} practice={data.practice} />
+        <RecentDocumentsSection documents={data.recent_documents} />
+        <RecentActivitySection activities={data.recent_activity} />
       </div>
     </div>
   );
 }
 
+interface DashboardState {
+  data: DashboardData | null;
+  error: string | null;
+  isLoading: boolean;
+}
+
+function useDashboardData(): DashboardState {
+  const [state, setState] = useState<DashboardState>({ data: null, error: null, isLoading: true });
+
+  useEffect(() => {
+    let cancelled = false;
+
+    getDashboardData()
+      .then((data) => {
+        if (!cancelled) setState({ data, error: null, isLoading: false });
+      })
+      .catch((err: unknown) => {
+        const message = err instanceof Error ? err.message : "No se pudo cargar tu panel.";
+        if (!cancelled) setState({ data: null, error: message, isLoading: false });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  return state;
+}
+
+const SKELETON_CARDS = 4;
+
 function DashboardSkeleton() {
   return (
-    <div className="animate-pulse space-y-6">
-      <div className="space-y-2">
-        <div className="h-4 w-24 rounded bg-slate-200" />
-        <div className="h-8 w-72 rounded bg-slate-200" />
-        <div className="h-4 w-full max-w-xl rounded bg-slate-200" />
-      </div>
-      <div className="grid gap-6 xl:grid-cols-3">
-        <div className="space-y-6 xl:col-span-2">
-          <div className="h-48 rounded-xl bg-slate-200" />
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="h-28 rounded-xl bg-slate-200" />
-            <div className="h-28 rounded-xl bg-slate-200" />
-          </div>
-          <div className="h-40 rounded-xl bg-slate-200" />
-        </div>
-        <div className="space-y-6">
-          <div className="h-44 rounded-xl bg-slate-200" />
-          <div className="h-56 rounded-xl bg-slate-200" />
-        </div>
+    <div role="status" aria-label="Cargando tu panel" className="motion-safe:animate-pulse">
+      <div className="h-12 w-full max-w-md rounded-full bg-glass-edge" />
+      <div className="mt-3 h-12 w-full max-w-sm rounded-full bg-glass-edge" />
+      <div className="mt-14 h-8 w-64 rounded-full bg-glass-edge" />
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {Array.from({ length: SKELETON_CARDS }, (_, index) => (
+          <Glass key={index} className="h-40" />
+        ))}
       </div>
     </div>
   );

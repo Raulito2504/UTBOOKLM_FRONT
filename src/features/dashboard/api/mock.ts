@@ -1,4 +1,9 @@
-import type { DashboardData } from "@/src/features/dashboard/types";
+import { getMockDocuments } from "@/src/features/documents/api/mock";
+import { getMockRagHistory } from "@/src/features/rag/api/mock";
+import { summarizeRecentActivity } from "@/src/features/dashboard/recent-activity";
+import { toRecentDocument } from "@/src/features/dashboard/recent-document";
+import { studyWeek } from "@/src/features/dashboard/study-week";
+import type { ActivityRecord, DashboardData } from "@/src/features/dashboard/types";
 import type { StreakCalendar, StreakSummary } from "@/src/features/streaks/types";
 import type { UserProfile } from "@/src/features/dashboard/user-profile";
 
@@ -48,80 +53,28 @@ function generateCalendarDays(year: number): StreakCalendar {
   return { year, days };
 }
 
+const mockActivity: ActivityRecord[] = [
+  { id: "act_005", activity_type: "rag_message_sent", activity_date: "2026-06-29T10:30:00Z", metadata_json: { source_count: 4 } },
+  { id: "act_004", activity_type: "flashcard_review", activity_date: "2026-06-28T19:10:00Z", metadata_json: null },
+  { id: "act_003", activity_type: "flashcard_review", activity_date: "2026-06-28T19:00:00Z", metadata_json: null },
+  { id: "act_002", activity_type: "quiz_attempt_submitted", activity_date: "2026-06-28T16:45:00Z", metadata_json: { score: 88 } },
+  { id: "act_001", activity_type: "flashcard_deck_generated", activity_date: "2026-06-27T11:20:00Z", metadata_json: { card_count: 24 } },
+];
+
 export const mockDashboardData: DashboardData = {
   user: mockUser,
   streak: mockStreak,
-  calendar: generateCalendarDays(2026),
-  usage: {
-    documents_uploaded: 8,
-    rag_queries: 34,
-    flashcards_reviewed: 156,
-    study_minutes_this_week: 245,
-    exams_completed: 5,
-  },
-  mastered_topics: [
-    {
-      id: "topic_001",
-      name: "Teoría de grafos",
-      document_title: "Matemáticas Discretas — Cap. 4",
-      mastery_percent: 92,
-      last_studied_at: "2026-06-28T18:30:00Z",
-    },
-    {
-      id: "topic_002",
-      name: "Normalización de BD",
-      document_title: "Bases de Datos — Unidad 3",
-      mastery_percent: 85,
-      last_studied_at: "2026-06-27T14:15:00Z",
-    },
-    {
-      id: "topic_003",
-      name: "Patrones creacionales",
-      document_title: "Ingeniería de Software — Factory Method",
-      mastery_percent: 78,
-      last_studied_at: "2026-06-26T09:00:00Z",
-    },
-    {
-      id: "topic_004",
-      name: "Pipeline RAG",
-      document_title: "Proyecto UTBookLM — Arquitectura",
-      mastery_percent: 71,
-      last_studied_at: "2026-06-25T20:45:00Z",
-    },
-  ],
-  exam_performance: {
-    average_score: 82,
-    best_score: 95,
-    total_attempts: 5,
-    recent_scores: [72, 78, 85, 88, 95],
-    trend: "up",
-  },
-  recent_activity: [
-    {
-      id: "act_001",
-      type: "rag_query",
-      title: 'Consulta: "¿Qué es el patrón Strategy?"',
-      timestamp: "2026-06-29T10:30:00Z",
-    },
-    {
-      id: "act_002",
-      type: "flashcard_review",
-      title: "Repaso: 24 flashcards de Bases de Datos",
-      timestamp: "2026-06-28T19:00:00Z",
-    },
-    {
-      id: "act_003",
-      type: "exam",
-      title: "Examen de práctica — Matemáticas Discretas (88%)",
-      timestamp: "2026-06-28T16:45:00Z",
-    },
-    {
-      id: "act_004",
-      type: "document_upload",
-      title: "Subido: Ingeniería de Software — Unidad 5.pdf",
-      timestamp: "2026-06-27T11:20:00Z",
-    },
-  ],
+  week: studyWeek(mockActivity, new Date("2026-06-29T12:00:00")),
+  library: { total: 8, ready: 6, processing: 1, failed: 1 },
+  practice: { decks: 5, cards: 120, reviewed: 156, exams: 3, attempts: 5, average_score: 82 },
+  recent_chats: getMockRagHistory().map((item) => ({
+    id: item.id,
+    title: item.question,
+    document_count: item.doc_ids.length,
+    updated_at: item.created_at,
+  })),
+  recent_documents: getMockDocuments().slice(0, 4).map(toRecentDocument),
+  recent_activity: summarizeRecentActivity(mockActivity),
 };
 
 export function getMockStreak(): StreakSummary {
@@ -129,8 +82,5 @@ export function getMockStreak(): StreakSummary {
 }
 
 export function getMockStreakCalendar(year: number): StreakCalendar {
-  if (year === mockDashboardData.calendar.year) {
-    return mockDashboardData.calendar;
-  }
   return generateCalendarDays(year);
 }
