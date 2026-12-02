@@ -14,16 +14,6 @@ export interface RagQuery {
   created_at: string;
 }
 
-export interface RagQueryRequest {
-  question: string;
-  doc_ids: string[];
-}
-
-export interface RagHistoryResponse {
-  items: RagQuery[];
-  total: number;
-}
-
 /** A conversation as listed by `GET /rag/chats` (newest activity first); its title is the first question. */
 export interface ChatSummary {
   id: string;
