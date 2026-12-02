@@ -15,7 +15,7 @@ const SECTIONS_MENU_ID = "app-sections-menu";
  * The app's top navigation in the glass world: the sections inline from `lg`, a "Menú" panel below it, and
  * the account panel on the right. Triggers live in the pill; panels open beside it (see GlassHeader).
  */
-export function AppNavbar({ currentPath }: { currentPath: string }) {
+export function AppNavbar({ currentPath, isFullWidth }: { currentPath: string; isFullWidth: boolean }) {
   const {
     isOpen: isSectionsOpen,
     toggle: toggleSections,
@@ -33,7 +33,7 @@ export function AppNavbar({ currentPath }: { currentPath: string }) {
   );
 
   return (
-    <GlassHeader homeHref="/dashboard" menus={menus}>
+    <GlassHeader homeHref="/dashboard" menus={menus} isFullWidth={isFullWidth}>
       <nav aria-label="Secciones" className="hidden items-center gap-1 lg:flex">
         {mainNavItems.map((item) => (
           <SectionLink key={item.href} href={item.href} label={item.label} isActive={isActivePath(currentPath, item.href)} />

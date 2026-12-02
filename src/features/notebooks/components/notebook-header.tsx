@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { renameNotebook } from "@/src/features/notebooks/api/service";
 import type { ChatNotebook } from "@/src/features/notebooks/types";
@@ -23,6 +24,7 @@ const ANSWER_MODEL_LABEL = "Gemini";
 
 /** The conversation pane's head: the way back, the title (renamed in place), its menu and the notebook's facts. */
 export function NotebookHeader({ notebook, onNotebookChange, lastAnswerSeconds }: NotebookHeaderProps) {
+  const router = useRouter();
   const [isEditingTitle, setIsEditingTitle] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [renameFailed, setRenameFailed] = useState(false);
@@ -53,7 +55,7 @@ export function NotebookHeader({ notebook, onNotebookChange, lastAnswerSeconds }
           onSave={saveTitle}
           onCancel={() => setIsEditingTitle(false)}
         />
-        <NotebookMenu onRename={() => setIsEditingTitle(true)} onDelete={() => setIsDeleteOpen(true)} />
+        <NotebookMenu triggerLabel="Opciones del cuaderno" onRename={() => setIsEditingTitle(true)} onDelete={() => setIsDeleteOpen(true)} />
       </div>
       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
         <p className="text-sm text-muted">Chat privado · {countOf(notebook.document_ids.length, "fuente", "fuentes")}</p>
@@ -68,7 +70,12 @@ export function NotebookHeader({ notebook, onNotebookChange, lastAnswerSeconds }
           <FormAlert>No se pudo renombrar el cuaderno. Intenta de nuevo.</FormAlert>
         </div>
       )}
-      <DeleteNotebookDialog notebook={notebook} isOpen={isDeleteOpen} onClose={() => setIsDeleteOpen(false)} />
+      <DeleteNotebookDialog
+        notebook={notebook}
+        isOpen={isDeleteOpen}
+        onClose={() => setIsDeleteOpen(false)}
+        onDeleted={() => router.replace("/rag")}
+      />
     </header>
   );
 }

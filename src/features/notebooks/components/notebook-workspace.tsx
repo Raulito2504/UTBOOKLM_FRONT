@@ -51,11 +51,11 @@ export function NotebookWorkspace({ notebook, onNotebookChange }: NotebookWorksp
     <div className="relative">
       <SectionGlow shape="band" className="inset-x-0" />
       <PaneTabs activePane={activePane} onSelect={setActivePane} />
-      <div className="mt-4 grid gap-4 lg:mt-0 lg:h-workspace lg:grid-cols-4">
+      <div className="mt-4 grid gap-4 lg:mt-0 lg:h-workspace lg:grid-cols-workspace">
         <Pane id="sources" isActive={activePane === "sources"}>
           <SourcesPane sources={sources} />
         </Pane>
-        <Pane id="conversation" isActive={activePane === "conversation"} isBare className="lg:col-span-2">
+        <Pane id="conversation" isActive={activePane === "conversation"} isBare>
           <ConversationPane
             notebook={notebook}
             onNotebookChange={onNotebookChange}

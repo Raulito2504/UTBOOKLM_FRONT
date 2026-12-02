@@ -102,6 +102,16 @@
   height: calc(100dvh - 13rem);
 }
 
+/* The notebook's panes from lg: Fuentes and Studio keep a fixed width, the conversation takes the rest. */
+@utility grid-cols-workspace {
+  grid-template-columns: 20rem minmax(0, 1fr) 20rem;
+}
+
+/* A full-width card grid: as many columns of at least 16rem as the width allows. */
+@utility grid-cols-fill-cards {
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
