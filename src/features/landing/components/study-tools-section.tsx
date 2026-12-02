@@ -9,11 +9,12 @@ import {
   demoSummary,
 } from "../demo-content";
 import { examChoiceSlice, flashcardFlipSlice } from "../story-timing";
+import { SectionGlow } from "./atmosphere";
 
 /** A bento of the other study tools, each tile a working piece of the app with demo content. */
 export function StudyToolsSection() {
   return (
-    <section aria-labelledby="tools-title" className="mx-auto max-w-6xl px-6 py-20 lg:py-24">
+    <section aria-labelledby="tools-title" className="relative isolate mx-auto max-w-6xl px-6 py-20 lg:pb-24 lg:pt-16">
       <h2
         id="tools-title"
         className="max-w-2xl text-balance text-4xl font-medium leading-display tracking-display sm:text-5xl lg:text-6xl"
@@ -25,12 +26,15 @@ export function StudyToolsSection() {
         Genera flashcards y exámenes de práctica con IA a partir de tus documentos, y pide un resumen cuando lo
         necesites.
       </p>
-      <ScrollScene kind="cover" className="mt-16 grid grid-cols-1 gap-4 lg:grid-cols-3 lg:grid-rows-2">
-        <FlashcardTile />
-        <ExamTile />
-        <LibraryTile />
-        <SummaryTile />
-      </ScrollScene>
+      <div className="relative mt-16">
+        <SectionGlow className="left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
+        <ScrollScene kind="cover" className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:grid-rows-2">
+          <FlashcardTile />
+          <ExamTile />
+          <LibraryTile />
+          <SummaryTile />
+        </ScrollScene>
+      </div>
       <p className="mt-4 text-center font-data text-xs text-muted">Contenido de ejemplo</p>
     </section>
   );
@@ -70,7 +74,7 @@ function FlashcardTile() {
 function CardFace({ children, isBack = false }: { children: ReactNode; isBack?: boolean }) {
   return (
     <div
-      className={`absolute inset-0 flex flex-col justify-between rounded-3xl border border-glass-edge bg-surface p-6 backface-hidden ${isBack ? "rotate-y-180" : ""}`}
+      className={`absolute inset-0 flex flex-col justify-between py-2 backface-hidden ${isBack ? "rotate-y-180" : ""}`}
     >
       {children}
     </div>

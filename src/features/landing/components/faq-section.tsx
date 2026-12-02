@@ -1,6 +1,10 @@
 import { PlusIcon } from "@/src/shared/ui/icons";
 
-/* Every answer describes how the product works today (PRODUCT.md); nothing here is a promise. */
+/*
+ * Every answer describes how the product works today (PRODUCT.md); nothing here is a promise. Back-end
+ * sources: room cap MAX_ROOM_MEMBERS = 20 (rooms/service.py); invitations expire after
+ * INVITATION_EXPIRE_DAYS = 7 and are rejected once accepted_at is set (organizations/service.py).
+ */
 const questions = [
   {
     question: "¿Qué archivos puedo subir?",

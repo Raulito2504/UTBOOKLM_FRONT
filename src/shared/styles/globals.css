@@ -30,7 +30,7 @@
   --color-halo: var(--halo);
   --color-halo-deep: var(--halo-deep);
   --color-glass: var(--glass-bg);
-  --color-glass-edge: var(--glass-edge);
+  --color-glass-edge: var(--glass-border);
   --radius-glass: var(--glass-radius);
   --blur-glass: var(--glass-blur);
   --font-sans: var(--font-geist-sans);
@@ -60,7 +60,7 @@
 @utility glass {
   background-color: var(--glass-bg-solid);
   background-image: linear-gradient(to bottom, var(--glass-highlight), transparent 35%);
-  border: 1px solid var(--glass-edge);
+  border: 1px solid var(--glass-border);
 
   @supports (backdrop-filter: blur(1px)) {
     background-color: var(--glass-bg);
@@ -75,6 +75,16 @@
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: var(--grid-size) var(--grid-size);
   mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, black, transparent);
+}
+
+/*
+ * Glass set on top of another glass pane: same fill, edge and highlight, but no second backdrop-filter,
+ * so blur layers never stack (mobile performance).
+ */
+@utility glass-inner {
+  background-color: var(--glass-bg);
+  background-image: linear-gradient(to bottom, var(--glass-highlight), transparent 35%);
+  border: 1px solid var(--glass-border);
 }
 
 body {

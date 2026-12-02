@@ -103,7 +103,7 @@
 }
 
 .scene-sheet {
-  translate: 0 calc((1 - var(--t)) * 58%);
+  translate: 0 calc((1 - var(--t)) * 22%);
 }
 
 .scene-write {

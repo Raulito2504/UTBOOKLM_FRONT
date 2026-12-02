@@ -26,7 +26,7 @@
 
   --glass-bg: oklch(0.27 0.006 260 / 0.42);
   --glass-bg-solid: oklch(0.23 0.006 260 / 0.94);
-  --glass-edge: oklch(1 0 0 / 0.1);
+  --glass-border: oklch(1 0 0 / 0.1);
   --glass-highlight: oklch(1 0 0 / 0.09);
   --glass-blur: 28px;
   --glass-radius: 2rem;
@@ -39,7 +39,7 @@
   color: var(--foreground);
   font-family: var(--font-manrope), system-ui, sans-serif;
   color-scheme: dark;
-  scrollbar-color: var(--glass-edge) transparent;
+  scrollbar-color: var(--glass-border) transparent;
 }
 
 /* The page behind an overscroll bounce belongs to the world too. */

@@ -10,7 +10,7 @@ import { SourceCheck } from "./source-check";
  */
 export function AnswerSheet() {
   return (
-    <Glass className="scene-part scene-sheet absolute inset-x-0 bottom-0 top-60 px-5 pb-6 pt-3" style={sheetRiseSlice()}>
+    <Glass className="scene-part scene-sheet absolute inset-x-0 bottom-0 top-56 px-5 pb-6 pt-3" style={sheetRiseSlice()}>
       <SheetHandle />
       <SheetHeader />
       <p className="mt-4 text-sm text-muted">{demoQuestion}</p>
@@ -27,7 +27,7 @@ function SheetHeader() {
   return (
     <div className="mt-3 flex items-center justify-between">
       <SourceCounter />
-      <Glass as="div" shape="circle" className="flex size-8 items-center justify-center text-muted">
+      <Glass as="div" shape="circle" layer="inner" className="flex size-8 items-center justify-center text-muted">
         <CloseIcon className="size-4" />
       </Glass>
     </div>

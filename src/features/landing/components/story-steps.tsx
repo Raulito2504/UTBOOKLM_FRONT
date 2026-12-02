@@ -49,7 +49,7 @@ export function StorySteps({ className = "" }: { className?: string }) {
 function Step({ step, index }: { step: StoryStep; index: number }) {
   const { Fragment } = step;
   return (
-    <li className="flex flex-col justify-center lg:min-h-svh">
+    <li className="flex flex-col justify-center lg:min-h-svh lg:last:min-h-0 lg:last:py-24">
       <h3 className="max-w-xl text-balance text-4xl font-medium leading-display tracking-display sm:text-5xl lg:text-6xl">
         {step.title}
         <span className="block text-muted">{step.echo}</span>

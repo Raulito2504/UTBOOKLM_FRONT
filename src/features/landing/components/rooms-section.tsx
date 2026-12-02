@@ -3,11 +3,12 @@ import { Avatar } from "@/src/shared/ui/avatar";
 import { Glass } from "@/src/shared/ui/glass";
 import { ScrollScene } from "@/src/shared/ui/scroll-scene";
 import { demoRoom, type RoomMemberDemo } from "../demo-content";
+import { SectionGlow } from "./atmosphere";
 import { WhiteboardSketch } from "./whiteboard-sketch";
 
 export function RoomsSection() {
   return (
-    <section aria-labelledby="rooms-title" className="mx-auto max-w-6xl px-6 py-20 lg:py-24">
+    <section aria-labelledby="rooms-title" className="relative isolate mx-auto max-w-6xl px-6 py-20 lg:py-24">
       <h2
         id="rooms-title"
         className="max-w-2xl text-balance text-4xl font-medium leading-display tracking-display sm:text-5xl lg:text-6xl"
@@ -18,7 +19,8 @@ export function RoomsSection() {
       <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted">
         Crea una sala, agrega a tu grupo y dibujen juntos en tiempo real. Tú decides quién edita y quién solo mira.
       </p>
-      <ScrollScene kind="cover" className="mt-16">
+      <ScrollScene kind="cover" className="relative mt-16">
+        <SectionGlow className="left-1/3 top-1/2 -translate-x-1/2 -translate-y-1/2" />
         <figure className="flex flex-col gap-4">
           <RoomPreview />
           <figcaption className="text-center font-data text-xs text-muted">Contenido de ejemplo</figcaption>
