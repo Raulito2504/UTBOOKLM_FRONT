@@ -1,30 +1,17 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/src/shared/ui/button";
+import { initialsOf } from "@/src/shared/utils/initials";
 import { useAuth } from "@/src/features/auth/auth-context";
+import { useSignOut } from "@/src/features/auth/hooks/use-sign-out";
 import type { User } from "@/src/features/auth/types";
 
 /** Shows who is signed in and lets them sign out. */
 export function SidebarSession() {
-  const { user, logout } = useAuth();
-  const router = useRouter();
-  const [isSigningOut, setIsSigningOut] = useState(false);
+  const { user } = useAuth();
+  const { signOut, isSigningOut } = useSignOut();
 
   if (!user) return null;
-
-  async function handleSignOut() {
-    setIsSigningOut(true);
-    try {
-      await logout();
-    } catch {
-      // logout() always clears the local session; a failed server-side
-      // revocation must not keep the user on a protected page.
-    } finally {
-      router.replace("/login");
-    }
-  }
 
   return (
     <div className="space-y-3">
@@ -32,7 +19,7 @@ export function SidebarSession() {
       <Button
         variant="secondary"
         fullWidth
-        onClick={handleSignOut}
+        onClick={signOut}
         disabled={isSigningOut}
       >
         {isSigningOut ? "Cerrando sesión..." : "Cerrar sesión"}
@@ -58,10 +45,4 @@ function UserSummary({ user }: { user: User }) {
       </div>
     </div>
   );
-}
-
-function initialsOf(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  const initials = words.slice(0, 2).map((word) => word[0]);
-  return initials.join("").toUpperCase() || "?";
 }

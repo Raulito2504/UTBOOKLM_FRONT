@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { mainNavItems } from "./navigation";
+import { isActivePath, mainNavItems } from "./navigation";
 
 interface MobileNavProps {
   currentPath: string;
@@ -34,7 +34,7 @@ export function MobileNav({ currentPath }: MobileNavProps) {
         <nav className="absolute left-0 right-0 top-14 z-20 border-b border-border bg-card p-3 shadow-sm">
           <ul className="space-y-1">
             {mainNavItems.map((item) => {
-              const isActive = currentPath === item.href;
+              const isActive = isActivePath(currentPath, item.href);
 
               return (
                 <li key={item.href}>

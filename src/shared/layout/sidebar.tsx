@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SidebarSession } from "./sidebar-session";
-import { mainNavItems } from "./navigation";
+import { isActivePath, mainNavItems } from "./navigation";
 
 interface SidebarProps {
   currentPath: string;
@@ -21,9 +21,7 @@ export function Sidebar({ currentPath }: SidebarProps) {
 
       <nav className="flex-1 space-y-1 p-4">
         {mainNavItems.map((item) => {
-          const isActive =
-            currentPath === item.href ||
-            (item.href !== "/dashboard" && currentPath.startsWith(item.href));
+          const isActive = isActivePath(currentPath, item.href);
 
           return (
             <Link
