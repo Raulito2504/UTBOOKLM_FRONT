@@ -8,6 +8,8 @@ export interface Flashcard {
   back: string;
   doc_id: string;
   doc_title: string;
+  /** The deck it belongs to; mock cards have none. */
+  deck_id?: string;
   type: FlashcardType;
   created_at: string;
 }

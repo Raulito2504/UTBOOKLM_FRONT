@@ -33,6 +33,7 @@ function toFlashcard(card: FlashcardCard, deck: FlashcardDeck): Flashcard {
     back: card.answer,
     doc_id: deck.document_id ?? deck.id,
     doc_title: deck.name,
+    deck_id: deck.id,
     type,
     created_at: card.created_at,
   };
