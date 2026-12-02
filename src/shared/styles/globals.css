@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "./tokens.css";
+@import "./motion.css";
 
 :root {
   --background: #f8fafc;
@@ -22,8 +24,67 @@
   --color-border: var(--border);
   --color-card: var(--card);
   --color-error: var(--error);
+  --color-surface: var(--surface);
+  --color-on-solid: var(--on-solid);
+  --color-accent: var(--accent);
+  --color-halo: var(--halo);
+  --color-halo-deep: var(--halo-deep);
+  --color-glass: var(--glass-bg);
+  --color-glass-edge: var(--glass-border);
+  --radius-glass: var(--glass-radius);
+  --blur-glass: var(--glass-blur);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-manrope);
+  --font-data: var(--font-jetbrains-mono);
+}
+
+@theme {
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
+  --aspect-phone: 9 / 19.5;
+  --blur-atmosphere: 48px;
+  --radius-device: 3rem;
+  --radius-screen: 2.5rem;
+  --leading-display: 1.02;
+  --tracking-display: -0.035em;
+  --text-2xs: 0.625rem;
+}
+
+/*
+ * The glass material. Every glass surface uses this utility through the Glass primitive; no component
+ * sets its own blur or translucency.
+ */
+@utility glass {
+  background-color: var(--glass-bg-solid);
+  background-image: linear-gradient(to bottom, var(--glass-highlight), transparent 35%);
+  border: 1px solid var(--glass-border);
+
+  @supports (backdrop-filter: blur(1px)) {
+    background-color: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  }
+}
+
+/* The world's background grid, fading out from the upper centre. Decorative; used once per page. */
+@utility world-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, black, transparent);
+}
+
+/*
+ * Glass set on top of another glass pane: same fill, edge and highlight, but no second backdrop-filter,
+ * so blur layers never stack (mobile performance).
+ */
+@utility glass-inner {
+  background-color: var(--glass-bg);
+  background-image: linear-gradient(to bottom, var(--glass-highlight), transparent 35%);
+  border: 1px solid var(--glass-border);
 }
 
 body {
