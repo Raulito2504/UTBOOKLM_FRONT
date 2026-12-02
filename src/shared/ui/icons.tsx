@@ -62,3 +62,29 @@ export function AlertIcon(props: IconProps) {
     </IconFrame>
   );
 }
+
+export function ArrowLeftIcon(props: IconProps) {
+  return (
+    <IconFrame {...props}>
+      <path d="M19 12H5M11 6l-6 6 6 6" />
+    </IconFrame>
+  );
+}
+
+export function MoreIcon(props: IconProps) {
+  return (
+    <IconFrame {...props}>
+      <circle cx="5.5" cy="12" r="0.9" />
+      <circle cx="12" cy="12" r="0.9" />
+      <circle cx="18.5" cy="12" r="0.9" />
+    </IconFrame>
+  );
+}
+
+export function ArrowUpIcon(props: IconProps) {
+  return (
+    <IconFrame {...props}>
+      <path d="M12 19V5M6 11l6-6 6 6" />
+    </IconFrame>
+  );
+}

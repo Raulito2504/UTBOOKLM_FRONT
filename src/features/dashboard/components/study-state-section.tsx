@@ -2,7 +2,8 @@ import { GlassCardLink } from "@/src/shared/ui/glass-card-link";
 import { countOf } from "@/src/shared/utils/plural";
 import type { StreakSummary } from "@/src/features/streaks/types";
 import type { LibrarySummary, PracticeSummary, StudyDay } from "@/src/features/dashboard/types";
-import { CardFacts, CardHint } from "./dashboard-cards";
+import { CardFacts, CardHint } from "@/src/shared/ui/card-parts";
+import { StatusDot, type StatusTone } from "@/src/shared/ui/status-dot";
 import { DashboardSection } from "./dashboard-section";
 
 /** A card's statement and its foot line: a fact (mono) once there is data, a hint (prose) before. */
@@ -86,9 +87,9 @@ function LibraryCard({ library }: { library: LibrarySummary }) {
           <>
             <p className="text-lg font-medium tracking-tight">{countOf(library.total, "documento", "documentos")} en tu biblioteca</p>
             <ul className="mt-auto flex flex-col gap-2 pt-6 font-data text-xs text-muted">
-              {library.ready > 0 && <LibraryStatus count={library.ready} label={library.ready === 1 ? "indexado" : "indexados"} />}
-              {library.processing > 0 && <LibraryStatus count={library.processing} label="procesando" isPending />}
-              {library.failed > 0 && <LibraryStatus count={library.failed} label="con error" isFailure />}
+              {library.ready > 0 && <LibraryStatus count={library.ready} label={library.ready === 1 ? "indexado" : "indexados"} tone="done" />}
+              {library.processing > 0 && <LibraryStatus count={library.processing} label="procesando" tone="pending" />}
+              {library.failed > 0 && <LibraryStatus count={library.failed} label="con error" tone="failed" />}
             </ul>
           </>
         )}
@@ -97,22 +98,11 @@ function LibraryCard({ library }: { library: LibrarySummary }) {
   );
 }
 
-interface LibraryStatusProps {
-  count: number;
-  label: string;
-  isPending?: boolean;
-  /** Red only when something actually failed (the Red Means Failed Rule). */
-  isFailure?: boolean;
-}
-
 /** One non-zero status line of the library (zero lines are left out). */
-function LibraryStatus({ count, label, isPending = false, isFailure = false }: LibraryStatusProps) {
-  const dotColor = isFailure ? "bg-error" : "bg-foreground";
-  const pulse = isPending ? "motion-safe:animate-pulse" : "";
-
+function LibraryStatus({ count, label, tone }: { count: number; label: string; tone: StatusTone }) {
   return (
     <li className="flex items-center gap-2">
-      <span aria-hidden="true" className={`size-1.5 rounded-full ${dotColor} ${pulse}`} />
+      <StatusDot tone={tone} />
       {count} {label}
     </li>
   );

@@ -50,7 +50,7 @@
   --radius-screen: 2.5rem;
   --leading-display: 1.02;
   --tracking-display: -0.035em;
-  --text-2xs: 0.625rem;
+  --text-2xs: 0.6875rem;
 }
 
 /*
@@ -85,6 +85,21 @@
   background-color: var(--glass-bg);
   background-image: linear-gradient(to bottom, var(--glass-highlight), transparent 35%);
   border: 1px solid var(--glass-border);
+}
+
+/*
+ * Glass raised over a glass pane (a menu opened inside it): the near-opaque fill, edge and highlight with no
+ * backdrop-filter. A blurred panel inside a pane would only blur the pane, since the pane is its backdrop root.
+ */
+@utility glass-raised {
+  background-color: var(--glass-bg-solid);
+  background-image: linear-gradient(to bottom, var(--glass-highlight), transparent 35%);
+  border: 1px solid var(--glass-border);
+}
+
+/* The notebook's panes from lg: the viewport minus the navbar offset (8rem) and the column's bottom padding (5rem). */
+@utility h-workspace {
+  height: calc(100dvh - 13rem);
 }
 
 body {

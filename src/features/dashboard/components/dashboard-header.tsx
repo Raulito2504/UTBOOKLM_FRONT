@@ -19,7 +19,7 @@ export function DashboardHeader({ user }: { user: UserProfile }) {
         <span className="block text-muted">Sigue donde te quedaste.</span>
       </h1>
       <div className="flex flex-col gap-3 sm:flex-row">
-        <ActionLink href="/rag">Hacer una pregunta</ActionLink>
+        <ActionLink href="/rag?new=1">Hacer una pregunta</ActionLink>
         <ActionLink href="/documents" variant="glass">
           Subir documento
         </ActionLink>

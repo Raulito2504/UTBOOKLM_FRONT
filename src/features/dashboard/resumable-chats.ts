@@ -1,5 +1,6 @@
 import type { Document } from "@/src/features/documents/types";
 import type { ChatSummary } from "@/src/features/rag/types";
+import { fileTypeOf } from "@/src/shared/utils/file-type";
 import type { ChatSource, ResumableChat } from "./types";
 
 /** Two rows of four cards on desktop: the conversations are the dashboard's lead section. */
@@ -21,12 +22,5 @@ export function toResumableChats(chats: ChatSummary[], library: Document[], limi
 }
 
 function toChatSource(document: Document): ChatSource {
-  return { id: document.id, title: document.title, file_type: fileTypeOf(document) };
-}
-
-/** "PDF" or "PPTX" from the file name's extension, the MIME type as a fallback. */
-function fileTypeOf(document: Document): string {
-  const extension = document.file_name.split(".").pop();
-  if (extension && extension !== document.file_name) return extension.toUpperCase();
-  return document.mime_type.includes("presentation") ? "PPTX" : "PDF";
+  return { id: document.id, title: document.title, file_type: fileTypeOf(document.file_name, document.mime_type) };
 }
